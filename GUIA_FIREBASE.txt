@@ -1,0 +1,12 @@
+GUÍA: conectar el buzón (Firebase gratis, sin tarjeta)
+1. Entra en https://console.firebase.google.com con tu cuenta de Google.
+2. "Crear un proyecto" → nombre: kalyzro → desactiva Google Analytics → Crear.
+3. Menú izquierdo: Compilación → "Realtime Database" → "Crear base de datos".
+4. Elige ubicación (Bélgica europe-west1) → "Iniciar en modo de prueba" → Habilitar.
+5. Arriba verás una URL tipo https://kalyzro-xxxx-default-rtdb.europe-west1.firebasedatabase.app
+   Cópiala.
+6. Abre buzon.js, pega la URL entre las comillas de FIREBASE_URL="" y vuelve a subir los archivos.
+7. Pestaña "Reglas" de la base de datos: pon esto y pulsa Publicar (solo permite ESCRIBIR sugerencias, nadie puede leerlas desde la app):
+   { "rules": { "sugerencias": { ".read": false, ".write": true }, ".read": false, ".write": false } }
+8. Tus sugerencias aparecen en la pestaña "Datos" (tú las ves entrando con tu cuenta).
+Nota: el modo de prueba caduca a los 30 días; el paso 7 lo evita.

@@ -1,6 +1,6 @@
 const nivOn=n=>!S.nv||S.nv[n]!==false;
 /* ---------- Menús con diseño propio ---------- */
-VISTAS.menu=()=>`<div class="top"><button aria-label="Buzón" onclick="go('buzon')">?</button><button aria-label="Biblioteca" onclick="go('biblio')">📖</button><button onclick="open_('settings')">⚙️</button></div><h1>Kalyzro</h1>`+
+VISTAS.menu=()=>`<div class="top"><button aria-label="Buzón" onclick="go('buzon')">?</button><button aria-label="Biblioteca" onclick="go('biblio')">📖</button><button onclick="open_('settings')">⚙️</button></div><h1>KalyzRo</h1>`+
  mb("menu_tablero","Tablero","go('tabcfg')")+mb("menu_beber","Beber y Sufrir","go('bs')")+mb("menu_classic","Classic","go('classic')")+mb("menu_romance","Alcohol y Romance","go('romance')")+mb("menu_versus","Versus","pedirEquipos(empezarVersus)");
 VISTAS.classic=()=>gameTop()+`<h2>Classic</h2>`+["yonunca","vor","camarero","genio","popular","prefieres"].map(k=>mb(k,NOMBRES[k],`start('${k}')`)).join("")+mb("cl_combi","Combinado","go('combi')")+mb("cl_equipos",`Por equipos: ${clasicoEquipos?"Sí":"No"}`,"clasicoEquipos?(clasicoEquipos=false,render()):pedirEquipos(()=>{clasicoEquipos=true;pasoEquipo=0;S.turn=S.players.indexOf(ordenEquipos()[0]);go('classic')})");
 VISTAS.bs=()=>gameTop()+`<h2>Beber y Sufrir</h2>`+Object.keys(JUEGOS).map(k=>mb("bs_"+k,JUEGOS[k].nombre,`bsOpen('${k}')`)).join("");

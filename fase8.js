@@ -131,5 +131,11 @@ function decorar(){document.querySelectorAll(".card:not([data-d])").forEach(el=>
 .modal .card{padding:30px 22px;--bs:90px}.modal .deco .or{width:20px;height:20px}
 @media(max-height:700px){.card{padding:30px 24px}}`;document.head.appendChild(st)}
 function fitLiq(){requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".liq").forEach(e=>{e.style.fontSize="";const max=(e.parentNode.clientWidth||340)-16;let fs=parseFloat(getComputedStyle(e).fontSize);const w=()=>{const n=[...e.childNodes].find(x=>x.nodeType===3);if(!n)return 0;const r=document.createRange();r.selectNodeContents(n);return r.getBoundingClientRect().width};let g=0;while(w()>max&&fs>15&&g++<40){fs-=1;e.style.fontSize=fs+"px"}})))}
-{const r0=render;render=function(){r0.apply(this,arguments);defs8();decorar();fitLiq()};const m0=modal;modal=function(){m0.apply(this,arguments);defs8();decorar();fitLiq()}}
+/* centra en vertical el contenido cuando la pantalla es más alta que él (la barra superior se queda arriba) */
+function centrarV(reset){const a=document.getElementById("app");if(!a)return;const f=[...a.children].find(e=>!e.classList.contains("top"));if(!f)return;
+ f.style.marginTop="";const libre=innerHeight-64-(a.getBoundingClientRect().bottom+scrollY);
+ if(libre>40&&!(typeof view!=="undefined"&&(view==="tablero"||view==="lang"))){const base=parseFloat(getComputedStyle(f).marginTop)||0;f.style.marginTop=(base+Math.round(libre*.42))+"px"}}
+const centrarSoon=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>centrarV()));
+addEventListener("resize",()=>centrarV());addEventListener("orientationchange",centrarSoon);
+{const r0=render;render=function(){r0.apply(this,arguments);defs8();decorar();fitLiq();centrarSoon()};const m0=modal;modal=function(){m0.apply(this,arguments);defs8();decorar();fitLiq()}}
 defs8();

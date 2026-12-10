@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kalyzro</title><link rel="manifest" href="manifest.webmanifest">
+<title>KalyzRo</title><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono.png"><link rel="apple-touch-icon" href="icono.png"><meta name="theme-color" content="#1d0745">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -65,7 +65,7 @@ main>h3,.panel h3{margin:4px 0}
 .centro{position:absolute;left:36%;top:36%;width:28%}
 .bomba{width:130px;animation:late .5s infinite alternate}@keyframes late{to{transform:scale(1.08)}}
 .boom{font:900 4rem Georgia,serif;color:#ffd25a;text-shadow:0 0 20px #ff4d00;margin:50px 0;animation:giraA .3s}
-main{padding-top:8px;min-height:0}#app{display:flow-root}@keyframes inF{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}@keyframes inB{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}#app.in-f{animation:inF .26s cubic-bezier(.22,.8,.3,1)}#app.in-b{animation:inB .26s cubic-bezier(.22,.8,.3,1)}.big,button{transition:transform .12s,background-color .2s,opacity .2s}@media(prefers-reduced-motion:reduce){#app.in-f,#app.in-b{animation:none}}
+main{padding-top:8px;min-height:0}#app{display:flow-root}#app>:first-child:not(.top),#app>.top+*{margin-top:calc(var(--cy,0px) + 8px)}@keyframes inF{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}@keyframes inB{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}#app.in-f{animation:inF .26s cubic-bezier(.22,.8,.3,1)}#app.in-b{animation:inB .26s cubic-bezier(.22,.8,.3,1)}.big,button{transition:transform .12s,background-color .2s,opacity .2s}@media(prefers-reduced-motion:reduce){#app.in-f,#app.in-b{animation:none}}
 .boton-moneda{display:block;margin:0 auto;padding:0;background:none;box-shadow:none;border-radius:50%}.boton-moneda .moneda{margin:4px;width:150px;height:150px}
 .boton-moneda:not(:disabled){animation:late .6s infinite alternate}
 .apuestas .row{margin:4px 0;padding:6px 10px}.apuestas .row .op{padding:8px 10px}

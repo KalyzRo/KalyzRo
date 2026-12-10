@@ -66,7 +66,7 @@ let S={players:[],turn:0},view="lang",card="",kind="",deck={},sel=-1,warned=fals
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("kalyzro")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("kalyzro",JSON.stringify(S))}catch(e){}try{window.bibCopia&&bibCopia()}catch(e){}};
 var tok=i=>`<span class="tok" style="background:hsl(${i*47%360} 65% 42%)">${EMB[i].slice(0,2)}</span>`;
-const logo=`<img src="icono.png" alt="Kalyzro" width="130" height="130">`;
+const logo=`<img src="icono.png" alt="KalyzRo" width="130" height="130">`;
 const h=(c,vb="0 0 60 60")=>`<svg viewBox="${vb}" preserveAspectRatio="none">${c}</svg>`;
 const r=(x,y,w,H,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${H}" fill="${f}"/>`;
 const hs=a=>a.map((c,i)=>r(0,i*60/a.length,60,60/a.length+.3,c)).join("");
@@ -138,10 +138,10 @@ const gameTop=()=>`<div class="top"><span><button onclick="atras()">${padre(view
 function bar(){return ""}
 const marcador=()=>`<div class="tres">${S.players.map((p,i)=>`<div class="ficha">${tok(p.e)}<b class="nom">${esc(p.name)}</b>${KEYS.map(([k,l])=>`<div class="met"><span>${l}</span><div><button aria-label="Restar ${l} a ${esc(p.name)}" onclick="add(${i},'${k}',-1)">−</button><b>${p[k]}</b><button aria-label="Sumar ${l} a ${esc(p.name)}" onclick="add(${i},'${k}',1)">+</button></div></div>`).join("")}</div>`).join("")}</div>`;
 function render(){let o="";
- if(view==="lang")o=logo+`<h1>Kalyzro</h1><div class="panel"><b>⚠️ Atención</b><br>Juego para mayores de edad. Si vais a beber alcohol, con moderación y un vaso de agua cada 12 tragos, cubata, 4 chupitos, 3 cervezas o 3 copas de vino. Nadie está obligado a beber. Si bebes, no conduzcas.<br><small>Al elegir idioma confirmas que eres mayor de edad.</small></div><div class="flags">${FLAGS.map(([c,n,f])=>`<button class="flag" aria-label="${n}" onclick="setLang('${c}')">${h(f)}</button>`).join("")}</div>`;
+ if(view==="lang")o=logo+`<h1>KalyzRo</h1><div class="panel"><b>⚠️ Atención</b><br>Juego para mayores de edad. Si vais a beber alcohol, con moderación y un vaso de agua cada 12 tragos, cubata, 4 chupitos, 3 cervezas o 3 copas de vino. Nadie está obligado a beber. Si bebes, no conduzcas.<br><small>Al elegir idioma confirmas que eres mayor de edad.</small></div><div class="flags">${FLAGS.map(([c,n,f])=>`<button class="flag" aria-label="${n}" onclick="setLang('${c}')">${h(f)}</button>`).join("")}</div>`;
  if(view==="mode")o=`<div class="top"><button onclick="go('lang')">← Idioma</button></div>${logo}<button class="big pri" onclick="go('players')">Un Móvil</button><button class="big" disabled>Sala Multijugador (próximamente)</button>`;
  if(view==="players")o=`<div class="top"><button onclick="go('mode')">←</button></div><h2>Jugadores</h2>${form()}<div class="lista">${list()}</div><button class="big pri" ${S.players.length<2?"disabled":""} onclick="go('menu')">Empezar</button>`;
- if(view==="menu")o=`<div class="top"><button onclick="soon('Buzón de sugerencias')">?</button><button onclick="soon('Biblioteca')">📖</button><button onclick="open_('settings')">⚙️</button></div><h1>Kalyzro</h1><button class="big" onclick="go('tabcfg')">Tablero</button><button class="big" onclick="go('bs')">Beber y Sufrir</button><button class="big pri" onclick="go('classic')">Classic</button><button class="big" onclick="go('romance')">Alcohol y Romance</button><button class="big" onclick="pedirEquipos(empezarVersus)">Versus</button>`;
+ if(view==="menu")o=`<div class="top"><button onclick="soon('Buzón de sugerencias')">?</button><button onclick="soon('Biblioteca')">📖</button><button onclick="open_('settings')">⚙️</button></div><h1>KalyzRo</h1><button class="big" onclick="go('tabcfg')">Tablero</button><button class="big" onclick="go('bs')">Beber y Sufrir</button><button class="big pri" onclick="go('classic')">Classic</button><button class="big" onclick="go('romance')">Alcohol y Romance</button><button class="big" onclick="pedirEquipos(empezarVersus)">Versus</button>`;
  if(view==="classic")o=gameTop()+`<h2>Classic</h2>`+["yonunca","vor","camarero","genio","popular"].map(k=>`<button class="big" ${cc(k)} onclick="start('${k}')">${NOMBRES[k]}</button>`).join("")+`<button class="big" onclick="go('combi')">Combinado</button><button class="big" onclick="clasicoEquipos?(clasicoEquipos=false,render()):pedirEquipos(()=>{clasicoEquipos=true;pasoEquipo=0;S.turn=S.players.indexOf(ordenEquipos()[0]);go('classic')})">Por equipos: ${clasicoEquipos?"Sí":"No"}</button>`;
  if(view==="combi")o=gameTop()+`<h2>Combinado</h2><div class="panel">${Object.keys(mix).map(k=>`<label class="mix"><span data-k="${k}"><span class="mn">${NOMBRES[k]}</span>: <span class="mp">${pct(k)}</span></span><input type="range" min="0" max="100" step="5" value="${mix[k]}" oninput="setMix('${k}',this.value,this)"></label>`).join("")}</div><button id="go" class="big pri" ${Object.values(mix).some(x=>x>0)?"":"disabled"} onclick="start('combi')">Jugar</button>`;
  if(view==="game")o=game();
@@ -155,8 +155,10 @@ function render(){let o="";
  if(VISTAS[view])o=VISTAS[view]();
  $("#pie").innerHTML="";$("#app").innerHTML=o;const barra=$("#app .bar");if(barra)$("#pie").appendChild(barra);document.documentElement.style.fontSize=(S.size||16)+"px";ajustar()}
 // encoge el contenido lo necesario para que quepa sin desplazarse (hasta un mínimo legible)
-function ajustar(){const a=$("#app"),b=$("#pie .bar"),bh=b?b.offsetHeight:0;$("main").style.paddingBottom=(bh+6)+"px";a.style.zoom=1;
- const libre=innerHeight-bh-14;let z=1;for(let i=0;i<5;i++){const h=a.getBoundingClientRect().height;if(h<=libre)break;z=Math.max(.6,z*libre/h*.99);a.style.zoom=z}}
+function ajustar(){const a=$("#app"),b=$("#pie .bar"),bh=b?b.offsetHeight:0;$("main").style.paddingBottom=(bh+6)+"px";a.style.zoom=1;a.style.setProperty("--cy","0px");
+ const libre=innerHeight-bh-14;let z=1;for(let i=0;i<5;i++){const h=a.getBoundingClientRect().height;if(h<=libre)break;z=Math.max(.6,z*libre/h*.99);a.style.zoom=z}
+ /* centra verticalmente el contenido (bajo la barra de arriba) con el espacio que sobra */
+ const h=a.getBoundingClientRect().height,libre2=libre-8;if(h<libre2)a.style.setProperty("--cy",Math.max(0,Math.min((libre2-h)*.75,(libre2-h)/2+innerHeight*.03)/z)+"px")}
 addEventListener("resize",()=>{if(document.activeElement.tagName!=="INPUT")ajustar()});
 function setLang(c){if(c!=="es"){modal('<p>Este idioma llegará más adelante. De momento, toca la bandera de España.</p><button class="pri" onclick="close_()">Vale</button>');return}go("mode")}
 function soon(n){modal(`<h2>${n}</h2><p>Llega en las próximas fases.</p><button class="pri" onclick="close_()">Vale</button>`)}

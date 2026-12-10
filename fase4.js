@@ -174,32 +174,37 @@ function nuevaVersus(){sincronizar();const turno=VS?VS.turno+1:0;
  else VS={turno,tipo:"mimica",a:EQ.lista[turno%EQ.lista.length],q:robar("peli",CARTAS.peliculas),estado:"oculta",t:TMP('mimica'),msg:""}}
 function empezarVersus(){VS=null;nuevaVersus();go("versus")}
 VISTAS.versus=()=>{const sig=`<p>Toca la carta para continuar.</p>`,tp=`onclick="nuevaVersus();render()"`;let o=gameTop();
- if(VS.tipo==="duelo")return o+`${liq("Duelo","versus")}<p><b>${esc(VS.pa.name)}</b> (${eqL(VS.a.nombre)}) contra <b>${esc(VS.pb.name)}</b> (${eqL(VS.b.nombre)})</p><div class="card${VS.msg?" tap":""}" ${cs("versus")} ${VS.msg?tp:""}>${esc(VS.q)}</div>`+(VS.msg?`<div class="panel">${VS.msg}</div>`+sig:`<p>¿Quién gana?</p><button class="big pri" onclick="duelo('pb')">${esc(VS.pa.name)}</button><button class="big pri" onclick="duelo('pa')">${esc(VS.pb.name)}</button>`);
+ if(VS.tipo==="duelo")return o+`${liq("Duelo","versus")}<p><b>${esc(VS.pa.name)}</b> (${eqL(VS.a.nombre)}) contra <b>${esc(VS.pb.name)}</b> (${eqL(VS.b.nombre)})</p><div class="card${VS.msg?" tap":""}" ${cs("versus")} ${VS.msg?tp:""}>${esc(VS.q)}</div>`+(VS.msg?`<div class="panel">${VS.msg}</div>`+sig:VS.rep?repHtml():`<p>¿Quién gana?</p><button class="big pri" onclick="duelo('pb')">${esc(VS.pa.name)}</button><button class="big pri" onclick="duelo('pa')">${esc(VS.pb.name)}</button>`);
  o+=`${liq("Mímica de películas","versus")}<p>Actúa: <b>${eqL(VS.a.nombre)}</b></p>`;
  if(VS.estado==="oculta")return o+`<p>Que solo mire quien vaya a actuar.</p><button class="big pri" onclick="VS.estado='ver';render()">Ver película</button>`;
  if(VS.estado==="ver")return o+`<div class="card" ${cs("versus")}>${esc(VS.q)}</div><button class="big pri" onclick="actuar()">Empezar (${TMP('mimica')} s)</button>`;
  if(VS.estado==="on")return o+`<h2 id="crono" class="crono">${VS.t}</h2><button class="big pri" onclick="finMimica(true)">¡Acertada!</button><button class="big" onclick="finMimica(false)">No la adivinan</button>`;
  if(VS.estado==="acierta")return o+`<p>¿Qué equipo acertó?</p>`+EQ.lista.map((e,i)=>e===VS.a?"":`<button class="big" onclick="mimAcierta(${i})">${eqL(e.nombre)}</button>`).join("");
  if(VS.estado==="reparte")return o+`<p><b>${eqL(VS.g.nombre)}</b></p><p>Reparte 4 tragos. ¿A qué equipo?</p>`+EQ.lista.map((e,i)=>e===VS.g?"":`<button class="big" onclick="mimBebe(${i})">${eqL(e.nombre)}</button>`).join("");
+ if(VS.estado==="rep")return o+repHtml();
  return o+`<div class="card tap" ${cs("versus")} ${tp}>${esc(VS.q)}</div><div class="panel">${VS.msg}</div>`+sig};
-function duelo(perdedor){if(VS.msg)return;const p=VS[perdedor];VS.msg=`<p>Bebe <b>${esc(p.name)}</b></p><p>+4 tragos</p>`+sumar([p],4);render()}
+function duelo(perdedor){if(VS.msg||VS.rep)return;repartoIni(perdedor==="pa"?VS.b:VS.a,perdedor==="pa"?VS.a:VS.b,4);render()}
+function repartoIni(gan,perd,tot){const n=perd.m.length;VS.rep={gan,perd,quedan:n===1?0:tot,a:perd.m.map(()=>n===1?tot:0)}}
+function repMas(k,d){const r=VS.rep;if(!r||(d>0&&r.quedan<=0)||(d<0&&r.a[k]<=0))return;r.a[k]+=d;r.quedan-=d;render()}
+function repOk(){const r=VS.rep;if(!r||r.quedan)return;let h="";const ls=[];r.perd.m.forEach((p,k)=>{if(r.a[k]){h+=sumar([p],r.a[k]);ls.push(`${esc(p.name)} (${r.a[k]})`)}});VS.msg=`<p><b>Beben:</b> ${ls.join(", ")}</p>`+h;VS.rep=null;if(VS.tipo==="mimica")VS.estado="fin";render()}
+const repHtml=()=>{const r=VS.rep;return `<p><b>${eqL(r.gan.nombre)}</b></p><p>Repartid 4 tragos como queráis entre:</p><p><b>${eqL(r.perd.nombre)}</b></p><div class="panel">${r.perd.m.map((p,k)=>`<div class="row"><span>${esc(p.name)}</span> <button class="op" onclick="repMas(${k},-1)">−</button> <b>${r.a[k]}</b> <button class="op" onclick="repMas(${k},1)">+</button></div>`).join("")}</div><p><span>Quedan</span> <b>${r.quedan}</b></p><button class="big pri" ${r.quedan?"disabled":""} onclick="repOk()">Repartir</button>`};
 function actuar(){VS.estado="on";VS.fin=Date.now()+TMP('mimica')*1000;VS.t=TMP('mimica');render();
  timers.push(setInterval(()=>{const t=Math.ceil((VS.fin-Date.now())/1000);if(t<=0)return finMimica(false);if(t!==VS.t){VS.t=t;$("#crono").textContent=t}},200))}
 function mimQuien(e){return`<p><b>Beben:</b> ${e.m.map(p=>esc(p.name)).join(", ")}</p><p>+4 tragos cada uno</p>`+sumar(e.m,4)}
 function finMimica(ok){bsStop();if(ok){VS.estado="acierta";return render()}VS.estado="fin";VS.msg=`<p>Nadie ha acertado.</p>`+mimQuien(VS.a);render()}
 function mimAcierta(i){VS.g=EQ.lista[i];VS.estado="reparte";render()}
-function mimBebe(i){VS.estado="fin";VS.msg=mimQuien(EQ.lista[i]);render()}
+function mimBebe(i){repartoIni(VS.g,EQ.lista[i],4);VS.estado="rep";render()}
 
 /* ---------- Alcohol y Romance ---------- */
 const NIVEL={1:"33%",2:"66%",3:"99,999…%"},RN={vor:"Verdad o Reto",yonunca:"Yo Nunca",camarero:"Camarero",popular:"EresPopular",prefieres:"¿Qué prefieres?",combi:"Combinado"};
 let RO={v:"solos",modo:"rom",niv:1,sub:"vor",c:null,k:null,turno:0,pic:false};
 const PPIC={1:.33,2:.66,3:.99999};
-const roRom=()=>RO.v==="solos"&&RO.modo==="rom";
+const roRom=()=>RO.v==="solos";
 const roSubs=()=>["vor","yonunca",...(RO.v==="grupo"?["camarero","popular"]:["popular","prefieres"]),"combi"];
-const roValido=()=>RO.v==="solos"?S.players.length===2:S.players.length>=3;
-VISTAS.romance=()=>gameTop()+`<h2>Alcohol y Romance</h2><button class="big" ${cc("ro_solos")} ${S.players.length===2?"":"disabled"} onclick="RO.v='solos';go('rocfg')">Solos Tú y Yo<br><small>2 jugadores</small></button><button class="big" ${cc("ro_grupo")} ${S.players.length>=3?"":"disabled"} onclick="RO.v='grupo';go('rocfg')">Hay Solterxs<br><small>3 o más</small></button><p>Ahora sois ${S.players.length}. Podéis cambiarlo en Ajustes → Editar jugadores o con + Jugador.</p>`;
+const roValido=()=>RO.v==="solos"?S.players.length===2:S.players.length>=2;
+VISTAS.romance=()=>gameTop()+`<h2>Alcohol y Romance</h2><button class="big" ${cc("ro_solos")} ${S.players.length===2?"":"disabled"} onclick="RO.v='solos';go('rocfg')">Solos Tú y Yo<br><small>2 jugadores</small></button><button class="big" ${cc("ro_grupo")} ${S.players.length>=2?"":"disabled"} onclick="RO.v='grupo';go('rocfg')">Hay Solterxs<br><small>2 o más</small></button><p>Ahora sois ${S.players.length}. Podéis cambiarlo en Ajustes → Editar jugadores o con + Jugador.</p>`;
 VISTAS.rocfg=()=>{const subs=roSubs();if(!subs.includes(RO.sub))RO.sub="vor";const solos=RO.v==="solos",rom=roRom();
- return gameTop()+`<h2>${solos?"Solos Tú y Yo":"Hay Solterxs"}</h2>`+(solos?`<div class="chips">${opcion(rom,"Modo Romántico","RO.modo='rom';render()")} ${opcion(!rom,"Modo Atracción","RO.modo='atr';render()")}</div><p>${rom?"Solo cartas de Solos Tú y Yo.":"Cartas picantes mezcladas con cartas normales de Classic."}</p>`:"")+(rom?"":`<p>Cantidad de preguntas picantes</p><div>${[1,2,3].map(n=>opcion(RO.niv===n,NIVEL[n],`RO.niv=${n};render()`)).join(" ")}</div>`)+`<div class="chips">${subs.map(k=>opcion(RO.sub===k,RN[k],`RO.sub='${k}';render()`)).join("")}</div><button class="big pri" onclick="RO.turno=0;rondaRo();go('rojuego')">Jugar</button>`};
+ return gameTop()+`<h2>${solos?"Solos Tú y Yo":"Hay Solterxs"}</h2>`+(solos?`<p>Solo cartas de Solos Tú y Yo.</p>`:"")+(rom?"":`<p>Cantidad de preguntas picantes</p><div>${[1,2,3].map(n=>opcion(RO.niv===n,NIVEL[n],`RO.niv=${n};render()`)).join(" ")}</div>`)+`<div class="chips">${subs.map(k=>opcion(RO.sub===k,RN[k],`RO.sub='${k}';render()`)).join("")}</div><button class="big pri" onclick="RO.turno=0;rondaRo();go('rojuego')">Jugar</button>`};
 function rondaRo(){const base=roSubs().filter(k=>k!=="combi");let k=RO.sub==="combi"?mezcla(base)[0]:RO.sub;
  RO.k=k;RO.c=null;RO.votos=[];S.turn=RO.turno%S.players.length;if(k!=="vor")otraRo()}
 function otraRo(tipo){const p=S.players[S.turn],k=tipo||RO.k;let txt;RO.pic=true;

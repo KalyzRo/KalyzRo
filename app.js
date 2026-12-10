@@ -149,7 +149,7 @@ function render(){let o="";
  if(view==="bsg")o=bsHtml()+bar();
  if(view==="score")o=`<button onclick="go(back)">← Volver</button><h2>Marcador y deudas</h2>`+marcador();
  if(view==="join")o=`<button onclick="go(back)">← Volver</button><h2>Añadir jugador</h2>${form()}<div class="lista">${list().replace(/<button[^>]*>✕<\/button>/g,"")}</div>`;
- if(view==="settings")o=`<button onclick="go(back)">← Volver</button><h2>Ajustes</h2><button class="big" onclick="idiomaModal()">Cambiar idioma</button><button class="big" onclick="size()">Cambiar tamaño de letra</button><button class="big" onclick="go('edit')">Editar jugadores</button>${tiemposUI()}<button class="big" onclick="go('colores')">Colores de los grupos</button>`;
+ if(view==="settings")o=`<button onclick="go(back)">← Volver</button><h2>Ajustes</h2><button class="big" onclick="idiomaModal()">Cambiar idioma</button><button class="big" onclick="size()">Cambiar tamaño de letra</button><button class="big" onclick="go('edit')">Editar jugadores</button>${tiemposUI()}<button class="big" onclick="go('colores')">Colores de los grupos</button><button class="big" onclick="compartir()">Compartir la app</button>`;
  if(view==="colores")o=`<button onclick="go('settings')">← Volver</button><h2>Colores de los grupos</h2><div class="panel">${[["yonunca","Yo Nunca"],["vor","Verdad o Reto"],["camarero","Camarero"],["genio","Genio y Borracho"],["popular","EresPopular"],["picante","Picantes (Alcohol y Romance)"],["versus","Versus"]].map(([k,n])=>`<label class="colr"><span class="muestra" ${cc(k)}>${n}</span><input type="color" value="${COL(k)}" onchange="S.col=S.col||{};S.col[\'${k}\']=this.value;save();render()"></label>`).join("")}</div><button class="big" onclick="S.col={};save();render()">Restaurar colores</button>`;
  if(view==="edit")o=`<button onclick="go('settings')">← Volver</button><h2>Editar jugadores</h2>`+S.players.map((p,i)=>`<div class="row panel">${tok(p.e)}<input aria-label="Nombre" maxlength="20" value="${esc(p.name)}" onchange="renombrar(${i},this.value)"><button aria-label="Quitar" ${S.players.length<=2?"disabled":""} onclick="quitar(${i})">✕</button></div>`).join("")+`<p>Para quitar a alguien tienen que quedar al menos 2 jugadores.</p>`;
  if(VISTAS[view])o=VISTAS[view]();
@@ -158,9 +158,15 @@ function render(){let o="";
 function ajustar(){const a=$("#app"),b=$("#pie .bar"),bh=b?b.offsetHeight:0;$("main").style.paddingBottom=(bh+6)+"px";a.style.zoom=1;a.style.setProperty("--cy","0px");
  const libre=innerHeight-bh-14;let z=1;for(let i=0;i<5;i++){const h=a.getBoundingClientRect().height;if(h<=libre)break;z=Math.max(.6,z*libre/h*.99);a.style.zoom=z}
  /* centra verticalmente el contenido (bajo la barra de arriba) con el espacio que sobra */
- const h=a.getBoundingClientRect().height,libre2=libre-8;if(h<libre2)a.style.setProperty("--cy",Math.max(0,Math.min((libre2-h)*.75,(libre2-h)/2+innerHeight*.03)/z)+"px")}
+ const h=a.getBoundingClientRect().height,libre2=libre-8;if(h<libre2)a.style.setProperty("--cy",Math.max(0,(libre2-h)/2/z)+"px")}
 addEventListener("resize",()=>{if(document.activeElement.tagName!=="INPUT")ajustar()});
 function setLang(c){if(c!=="es"){modal('<p>Este idioma llegará más adelante. De momento, toca la bandera de España.</p><button class="pri" onclick="close_()">Vale</button>');return}go("mode")}
+const APP_URL="https://kalyzro.github.io/KalyzRo/";
+const msgComp=()=>(window.i18nT?i18nT("Prueba KalyzRo, el juego para beber con amigos (solo mayores de edad):"):"Prueba KalyzRo, el juego para beber con amigos (solo mayores de edad):");
+function compartir(){modal(`<h3>Compartir la app</h3><button class="big pri" onclick="compWa()">Enviar por WhatsApp</button><button class="big" onclick="compCopia()">Copiar enlace</button>${navigator.share?'<button class="big" onclick="compNativo()">Otras apps…</button>':""}<p id="compm"></p><button class="big" onclick="close_()">Cerrar</button>`)}
+function compWa(){window.open("https://wa.me/?text="+encodeURIComponent(msgComp()+" "+APP_URL),"_blank")}
+async function compCopia(){try{await navigator.clipboard.writeText(APP_URL)}catch(e){const t=document.createElement("textarea");t.value=APP_URL;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}$("#compm").textContent="¡Enlace copiado!"}
+function compNativo(){try{navigator.share({title:"KalyzRo",text:msgComp(),url:APP_URL})}catch(e){}}
 function soon(n){modal(`<h2>${n}</h2><p>Llega en las próximas fases.</p><button class="pri" onclick="close_()">Vale</button>`)}
 function refuse(){const i=S.turn;turn();add(i,"tragos",2)}
 const TMR={bomba:["💣 Bomba",3,15,1],genio:["🧠 Genio y Borracho",3,20,1],mimica:["🎬 Mímica",20,120,5]};

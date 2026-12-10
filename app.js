@@ -155,10 +155,10 @@ function render(){let o="";
  if(VISTAS[view])o=VISTAS[view]();
  $("#pie").innerHTML="";$("#app").innerHTML=o;const barra=$("#app .bar");if(barra)$("#pie").appendChild(barra);document.documentElement.style.fontSize=(S.size||16)+"px";ajustar()}
 // encoge el contenido lo necesario para que quepa sin desplazarse (hasta un mínimo legible)
-function ajustar(){const a=$("#app"),b=$("#pie .bar"),bh=b?b.offsetHeight:0;$("main").style.paddingBottom=(bh+6)+"px";a.style.zoom=1;a.style.setProperty("--cy","0px");
+function ajustar(){const a=$("#app"),b=$("#pie .bar"),bh=b?b.offsetHeight:0;$("main").style.paddingBottom=(bh+6)+"px";a.style.zoom=1;
  const libre=innerHeight-bh-14;let z=1;for(let i=0;i<5;i++){const h=a.getBoundingClientRect().height;if(h<=libre)break;z=Math.max(.6,z*libre/h*.99);a.style.zoom=z}
- /* centra verticalmente el contenido (bajo la barra de arriba) con el espacio que sobra */
- const h=a.getBoundingClientRect().height,libre2=libre-8;if(h<libre2)a.style.setProperty("--cy",Math.max(0,(libre2-h)/2/z)+"px")}
+ /* solo el tablero: centrado vertical */
+ a.style.setProperty("--cy","0px");if(view==="tablero"){const h=a.getBoundingClientRect().height,l2=libre-8;if(h<l2)a.style.setProperty("--cy",Math.max(0,(l2-h)/2/z)+"px")}}
 addEventListener("resize",()=>{if(document.activeElement.tagName!=="INPUT")ajustar()});
 function setLang(c){if(c!=="es"){modal('<p>Este idioma llegará más adelante. De momento, toca la bandera de España.</p><button class="pri" onclick="close_()">Vale</button>');return}go("mode")}
 const APP_URL="https://kalyzro.github.io/KalyzRo/";

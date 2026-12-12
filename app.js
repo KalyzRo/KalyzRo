@@ -195,3 +195,7 @@ addEventListener("appinstalled",()=>{instEv=null;cierraInst(false)});
 addEventListener("load",()=>setTimeout(ofreceInstalar,1500));
 // es una app, no una pestaña: sin recargar con teclado (el gesto de bajar para recargar se anula en CSS)
 addEventListener("keydown",e=>{const k=(e.key||"").toLowerCase();if(k==="f5"||((e.ctrlKey||e.metaKey)&&k==="r"))e.preventDefault()});
+
+/* pausar y reanudar los temporizadores tocándolos */
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
+ if(t.closest(".t7"))t7toggle();else if(t.closest("svg.bomba"))bombaToggle();else if(t.closest("#crono.crono"))mimToggle()});

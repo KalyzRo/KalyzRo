@@ -20,7 +20,7 @@ function addS(i,k,d){const m=add(i,k,d,true)||"";render();abrirJ(i,m?`<div class
 const CARTAS_BASE=JSON.parse(JSON.stringify(CARTAS));
 const LIB=[["yonunca","Yo Nunca","yonunca"],["verdad","Verdad","vor"],["reto","Reto","vor"],["camarero","Camarero","camarero"],["genio","Genio y Borracho","genio"],["popular","EresPopular","popular"],["prefieres","¿Qué prefieres?","prefieres"],["solos_verdad","Solos: Verdad","ro_solos"],["solos_reto","Solos: Reto","ro_solos"],["solos_yonunca","Solos: Yo Nunca","ro_solos"],["solos_popular","Solos: EresPopular","ro_solos"],["solos_prefieres","Solos: ¿Qué prefieres?","ro_solos"],["duelos","Duelos de Versus","versus"],["peliculas","Mímica","versus"],["bomba","Categorías de La Bomba","bs_bomba"]];
 const CON_PIC=["yonunca","verdad","reto","camarero","popular","prefieres"],NIV3={Suave:1,Calentando:2,Extremo:3};
-const bib=()=>{const b=S.bib=S.bib||{mias:{},oc:{},ed:{},usar:true};b.meta=b.meta||{};return b};
+const bib=()=>{const b=S.bib=S.bib||{mias:{},oc:{},ed:{},usar:true};b.meta=b.meta||{};if(!b.repBase)b.repBase=Date.now();b.ign=b.ign||[];return b};
 const clave=c=>JSON.stringify(c);
 function lista(cat){const b=bib(),oc=b.oc[cat]||[],ed=b.ed[cat]||{};
  const mt=b.meta[cat]||{};
@@ -51,10 +51,16 @@ function metaCarta(cat,i,campo,val){const b=bib(),it=lista(cat)[i];let o;
  if(campo==="pic")o.pic=!it.pic;else o.niv=val;aplicarBiblio();save();render()}
 VISTAS.bsolos=()=>`<div class="top"><button onclick="go('biblio')">← Volver</button></div><h2>Solos tú y yo</h2>`+LIB.filter(x=>x[0].startsWith("solos_")).map(([cat,n,k])=>mb(k,`${n} <small>(${lista(cat).length})</small>`,`bcat='${cat}';go('bcat')`)).join("");
 VISTAS.bcat=()=>{const L=lista(bcat),n=LIB.find(x=>x[0]===bcat),cp=CON_PIC.includes(bcat);return `<button onclick="go('${bcat.startsWith("solos_")?"bsolos":"biblio"}')">← Volver</button><h2>${n[1]}</h2><button class="big pri" onclick="formCarta('${bcat}',-1)">+ Añadir carta</button>${SEL?`<div class="panel"><b>${SEL.size} seleccionadas</b><button class="big pri" onclick="selBorrar('${bcat}')">🗑 Eliminar seleccionadas</button><button class="big" onclick="SEL=null;render()">Cancelar selección</button></div>`:""}<p>Mantén pulsada una carta para editarla o eliminarla.${bcat==="genio"?"":" Usa {P1} y {P2} para nombres al azar."}</p>`+L.map((x,i)=>`<div class="panel carta-l"><span class="lp ${SEL&&SEL.has(i)?"sel":""}" onclick="selT(${i})" oncontextmenu="return false" onpointerdown="lpIni('${bcat}',${i})" onpointerup="lpC()" onpointerleave="lpC()" onpointercancel="lpC()">${textoH(bcat,x.v)}${x.src==="mia"?" <small>· mía</small>":""}</span>${cp?`<select aria-label="Intensidad" onchange="metaCarta('${bcat}',${i},'niv',this.value)">${["Suave","Calentando","Extremo"].map(v=>`<option value="${v}" ${(x.niv||"Suave")===v?"selected":""}>${v}</option>`).join("")}</select><button class="pic ${x.pic?"on":""}" aria-pressed="${!!x.pic}" aria-label="Picante" onclick="metaCarta('${bcat}',${i},'pic')">🌶</button>`:""}</div>`).join("")};
-function formCarta(cat,n){const it=n>=0?lista(cat)[n]:null,g=cat==="genio",extra=CON_PIC.includes(cat)&&(!it||it.src==="mia");
- modal(`<h3>${it?"Editar carta":"Nueva carta"}</h3><textarea id="ct" rows="3" placeholder="${g?"Pregunta":"Texto de la carta"}">${esc(it?(g?it.v[0]:it.v):"")}</textarea>${g?`<textarea id="ca" rows="2" placeholder="Respuesta">${esc(it?it.v[1]:"")}</textarea>`:""}`+
+let avisada=null;
+function formCarta(cat,n){avisada=null;const it=n>=0?lista(cat)[n]:null,g=cat==="genio",extra=CON_PIC.includes(cat)&&(!it||it.src==="mia");
+ modal(`<h3>${it?"Editar carta":"Nueva carta"}</h3><textarea id="ct" rows="3" placeholder="${g?"Pregunta":"Texto de la carta"}">${esc(it?(g?it.v[0]:it.v):"")}</textarea>${g?`<textarea id="ca" rows="2" placeholder="Respuesta">${esc(it?it.v[1]:"")}</textarea>`:""}<div id="dupmsg"></div>`+
  ""+
- `<button class="big pri" onclick="guardarCarta('${cat}',${n})">Guardar</button><button class="big" onclick="close_()">Cancelar</button>`)}
+ `<div id="avRep"></div><button id="gcBtn" class="big pri" onclick="guardarCarta('${cat}',${n})">Guardar</button><button class="big" onclick="close_()">Cancelar</button>`)}
+function parecida(cat,t,it){const n=norm(cat,cat==="genio"?[t]:t),m=bg(n),tt=Math.max(n.length-1,0);
+ for(const x of lista(cat)){if(it&&x.src===it.src&&(x.src==="mia"?x.i===it.i:x.k===it.k))continue;const nx=norm(cat,x.v);if(nx===n||dice2(m,tt,bg(nx),Math.max(nx.length-1,0))>=.85)return{x,n}}return null}
+function buscaDup(cat,v,it){const n=norm(cat,v),m=bg(n),t=Math.max(n.length-1,0);
+ for(const x of lista(cat)){if(it&&((it.src==="mia"&&x.src==="mia"&&x.i===it.i)||(it.src==="base"&&x.src==="base"&&x.k===it.k)))continue;
+  const n2=norm(cat,x.v);if(n2===n)return x;const m2=bg(n2),t2=Math.max(n2.length-1,0);if(t2<=t*1.35+2&&t<=t2*1.35+2&&dice2(m,t,m2,t2)>=.85)return x}return null}
 function guardarCarta(cat,n){const t=$("#ct").value.trim(),g=cat==="genio",a=g?$("#ca").value.trim():"";if(!t||(g&&!a))return;
  const b=bib(),it=n>=0?lista(cat)[n]:null,niv="Suave",pic=false;
  if(!it)(b.mias[cat]=b.mias[cat]||[]).push({t,a,niv,pic,ts:Date.now()});
@@ -66,19 +72,19 @@ function confirmarBorrar(cat,n){if(lista(cat).length<=1)return modal('<p>Debe qu
 function quitarItem(cat,it){const b=bib();if(it.src==="base")(b.oc[cat]=b.oc[cat]||[]).push(it.k);else{const q=it.o?b.mias[cat].indexOf(it.o):it.i;if(q>=0)b.mias[cat].splice(q,1)}aplicarBiblio();save()}
 function borrarCarta(cat,n){quitarItem(cat,lista(cat)[n]);render()}
 /* repetidas: se normaliza (mayúsculas, tildes, signos, espacios) y se compara la similitud */
-let REP=[],ign=[];
+let REP=[];
 const norm=(cat,v)=>(cat==="genio"?v[0]:v).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9ñ ]/g," ").replace(/\s+/g," ").trim();
 const bg=s=>{const m=new Map();for(let i=0;i<s.length-1;i++){const x=s.slice(i,i+2);m.set(x,(m.get(x)||0)+1)}return m};
 function dice2(A,ta,B,tb){let n=0;for(const[k,v]of A){const w=B.get(k);if(w)n+=v<w?v:w}return ta+tb?2*n/(ta+tb):0}
-function buscarRep(){REP=[];LIB.forEach(([cat,nom_])=>{const L=lista(cat).map(x=>{const n=norm(cat,x.v),m=bg(n);return{...x,n,m,t:Math.max(n.length-1,0)}});
+function buscarRep(){REP=[];const rb=bib().repBase,ign=bib().ign;LIB.forEach(([cat,nom_])=>{const L=lista(cat).map(x=>{const n=norm(cat,x.v),m=bg(n);return{...x,n,m,t:Math.max(n.length-1,0)}});
  L.sort((p,q)=>p.t-q.t);
- for(let i=0;i<L.length;i++){const A=L[i];for(let j=i+1;j<L.length;j++){const B=L[j];if(B.t>A.t*1.35+2)break;
+ for(let i=0;i<L.length;i++){const A=L[i];for(let j=i+1;j<L.length;j++){const B=L[j];if(B.t>A.t*1.35+2)break;if((A.ts||0)<=rb&&(B.ts||0)<=rb)continue;
   if(A.n===B.n||dice2(A.m,A.t,B.m,B.t)>=.85){if(ign.includes(cat+"|"+A.n+"|"+B.n)||ign.includes(cat+"|"+B.n+"|"+A.n))continue;REP.push({cat,nom:nom_,a:A,b:B})}}}})}
 function repIr(){REP=null;go('rep');setTimeout(()=>{buscarRep();if(view==='rep')render()},40)}
 VISTAS.rep=()=>{if(REP===null)return `<h2>Repetidas</h2><div class="panel">Buscando…</div>`;const r=REP[0];if(!r)return `<button onclick="go('biblio')">← Volver</button><h2>Repetidas</h2><div class="panel">No hay cartas repetidas.</div>`;
  return `<button onclick="go('biblio')">← Volver</button><h2>Repetidas</h2><p>${r.nom} · quedan ${REP.length}</p><div class="vs"><div class="panel">${textoH(r.cat,r.a.v)}</div><div class="panel">${textoH(r.cat,r.b.v)}</div></div><button class="big pri" onclick="elimRep(0)">Eliminar la izquierda</button><button class="big pri" onclick="elimRep(1)">Eliminar la derecha</button><button class="big" onclick="mantenerRep()">Mantener ambas</button>`};
 function elimRep(l){const r=REP[0],x=l?r.b:r.a;quitarItem(r.cat,x);REP=REP.filter(q=>q.a!==x&&q.b!==x);render()}
-function mantenerRep(){const r=REP[0];ign.push(r.cat+"|"+r.a.n+"|"+r.b.n);REP.shift();render()}
+function mantenerRep(){const r=REP[0];bib().ign.push(r.cat+"|"+r.a.n+"|"+r.b.n);REP.shift();save();render()}
 
 function selT(i){if(!SEL)return;SEL.has(i)?SEL.delete(i):SEL.add(i);render()}
 function selBorrar(cat){const L=lista(cat);if(!SEL||!SEL.size)return;if(L.length-SEL.size<1)return modal('<p>Debe quedar al menos una carta.</p><button class="pri" onclick="close_()">Vale</button>');

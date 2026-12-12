@@ -101,16 +101,17 @@ function tableroSvg(){tabCol();const g=geoTab(),{pad,cs,C,R,W,H}=g;
  <g transform="translate(${cx} ${cy}) scale(${s})"><path d="M-30 6L0-40L30 6Z" fill="#ffe58a" opacity=".12"/><ellipse cy="26" rx="20" ry="5" fill="#000" opacity=".4"/><path d="M-16 24h32v-6h-32Z" fill="url(#dor)" stroke="#5d3b03"/><path d="M-4 18h8v-10h-8Z" fill="url(#dor)" stroke="#5d3b03"/><path d="M-19-18Q-19 8 0 12Q19 8 19-18Z" fill="url(#dor)" stroke="#5d3b03" stroke-width="1.2"/><path d="M-19-14Q-29-14-27-4Q-25 4-16 2M19-14Q29-14 27-4Q25 4 16 2" stroke="#d9a21f" stroke-width="3" fill="none"/><ellipse cy="-18" rx="19" ry="5" fill="#7a3008"/><path d="M-12-8Q-12 2-6 7" stroke="#fff" stroke-width="2.4" opacity=".55" fill="none"/><path d="M0-6l2 4.4 4.8.6-3.5 3.3.9 4.7L0 4l-4.2 2.3.9-4.7-3.5-3.3 4.8-.6Z" fill="#b3261e"/><text y="${Math.max(-34,-(bh*cs/2)/s+13+(cy-pad-(Math.min(...my)+bh/2)*cs)/s*0)}" font-family="Georgia,serif" font-size="17" font-weight="900" fill="${dorado}" text-anchor="middle" stroke="#2a0a14" stroke-width="2" paint-order="stroke">META</text></g>
  ${(rs.length<bw*bh?[]:[[-.32,.3],[.32,.36]]).map(([a,b])=>iconoFrame("estrella",cx+a*bw*cs,cy+b*bh*cs)).join("")}`;
  const top=["martini","luna","whisky","estrella","vino","chupito","martini"],adorno=top.map((t,i)=>iconoFrame(t,34+i*(W-68)/6,12)+iconoFrame(top[(i+3)%7],34+i*(W-68)/6,H-12)).join("");
+ const meta_={x:cx,y:cy+s*34},ptf=pos=>{const lo=Math.floor(pos),fr=pos-lo,P0=lo>=TB.n?meta_:g.cen(g.cel[lo]),P1=lo+1>=TB.n?meta_:g.cen(g.cel[lo+1]);return fr>0?{x:P0.x+(P1.x-P0.x)*fr,y:P0.y+(P1.y-P0.y)*fr}:P0};TB.pt=ptf;
  const enCas={},fich=TB.fichas.map((f,i)=>{const pos=TB.vis&&TB.vis.i===i?TB.vis.pos:f.pos,k=enCas[pos]=(enCas[pos]||0)+1;
-  const meta_={x:cx,y:cy+s*34},lo=Math.floor(pos),fr=pos-lo,P0=lo>=TB.n?meta_:g.cen(g.cel[lo]),P1=lo+1>=TB.n?meta_:g.cen(g.cel[lo+1]),ce=fr>0?{x:P0.x+(P1.x-P0.x)*fr,y:P0.y+(P1.y-P0.y)*fr}:P0,ang=(k-1)*2.1+.6,rr=k===1?0:cs*.2,x=ce.x+rr*Math.cos(ang),y=ce.y+rr*Math.sin(ang),r=Math.max(9,cs*.3);
-  return `<g class="${i===TB.turno?"fturno":""}">${i===TB.turno?`<circle class="halo" cx="${x}" cy="${y}" r="${r*1.9}" fill="#ffe27a" opacity=".5"/><circle class="halo2" cx="${x}" cy="${y}" r="${r*1.35}" fill="none" stroke="#fff3b0" stroke-width="3"/>`:""}<ellipse cx="${x}" cy="${y+r*.85}" rx="${r}" ry="${r*.38}" fill="#000" opacity=".45"/>${f.p&&f.p.e!==undefined?embG(f.p.e,x-r*1.15,y-r*1.15-1.5,r*2.3):`<circle cx="${x}" cy="${y-1.5}" r="${r}" fill="hsl(${TB.fichas.indexOf(f)*67%360} 80% 46%)" stroke="#fff6ec" stroke-width="2"/><text x="${x}" y="${y+r*.3}" font-size="${r*1.0}" font-weight="900" fill="#fff" text-anchor="middle">${nombreF(f).slice(0,2)}</text>`}</g>`}).sort((a,b)=>a.includes("halo")-b.includes("halo")).join("");
+  const ce=ptf(pos),ang=(k-1)*2.1+.6,rr=k===1?0:cs*.2,x=ce.x+rr*Math.cos(ang),y=ce.y+rr*Math.sin(ang),r=Math.max(9,cs*.3);
+  return `<g data-f="${i}" class="${i===TB.turno?"fturno":""}">${i===TB.turno?`<circle class="halo" cx="${x}" cy="${y}" r="${r*1.9}" fill="#ffe27a" opacity=".5"/><circle class="halo2" cx="${x}" cy="${y}" r="${r*1.35}" fill="none" stroke="#fff3b0" stroke-width="3"/>`:""}<ellipse cx="${x}" cy="${y+r*.85}" rx="${r}" ry="${r*.38}" fill="#000" opacity=".45"/>${f.p&&f.p.e!==undefined?embG(f.p.e,x-r*1.15,y-r*1.15-1.5,r*2.3):`<circle cx="${x}" cy="${y-1.5}" r="${r}" fill="hsl(${TB.fichas.indexOf(f)*67%360} 80% 46%)" stroke="#fff6ec" stroke-width="2"/><text x="${x}" y="${y+r*.3}" font-size="${r*1.0}" font-weight="900" fill="#fff" text-anchor="middle">${nombreF(f).slice(0,2)}</text>`}</g>`}).sort((a,b)=>a.includes("halo")-b.includes("halo")).join("");
  return `<svg viewBox="0 0 ${W} ${H}" class="tab" role="img" aria-label="Tablero"><defs>${defs}
 <linearGradient id="brillo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
 <linearGradient id="metaG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${TM}"/><stop offset="1" stop-color="${TM2}"/></linearGradient>
 <radialGradient id="fondoT" cx=".5" cy=".5" r=".75"><stop stop-color="${TF2}"/><stop offset="1" stop-color="${TF}"/></radialGradient>
 <filter id="sombraC" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-opacity=".6"/></filter></defs>
 <rect x="1.5" y="1.5" width="${W-3}" height="${H-3}" rx="22" fill="${TF}" stroke="${dorado}" stroke-width="2.4"/><rect x="7" y="7" width="${W-14}" height="${H-14}" rx="17" fill="url(#fondoT)" stroke="${dorado}" stroke-opacity=".5" stroke-width="1"/>
-${adorno}<g filter="url(#sombraC)">${celdas}</g>${vallas}${meta}${fich}</svg>`}
+${adorno}<g filter="url(#sombraC)">${celdas}</g>${vallas}${meta}</svg><svg viewBox="0 0 ${W} ${H}" class="tab ov" aria-hidden="true">${fich}</svg>`}
 VISTAS.tablero=()=>{tabCol();fichasAlDia();const f=TB.fichas[TB.turno],p=activo(f);
  const jugs=TB.fichas.map((q,i)=>`<div class="jug ${i===TB.turno?"on":""}" role="button" tabindex="0" onclick="verFicha(${i})">${q.p&&q.p.e!==undefined?tok(q.p.e):`<span class="pc" style="background:hsl(${i*67%360} 80% 46%)">${nombreF(q).slice(0,2)}</span>`}<span>${nombreF(q)}</span></div>`).join("");
  const leyenda=Object.keys(CAS).filter(k=>TB.casillas.includes(k)).map(k=>`<span class="ley"><i style="background:${COL(k)}"></i>${CAS[k][0]}</span>`).join("")+`<span class="ley"><i style="background:${TE};border-color:${dorado}"></i>Especial</span>`;
@@ -125,10 +126,13 @@ function tirar(){if(TB.fase!=="listo"||TB.gana)return;const f=TB.fichas[TB.turno
  const sigue=()=>anima(f,ruta,()=>llegar(f))}
 // mueve la ficha casilla a casilla y al terminar ejecuta fin()
 function anima(f,ruta,fin){if(!ruta.length){TB.pend=null;return fin()}const pend=TB.pend={f,ruta,fin};TB.fase="mueve";TB.vis={i:TB.fichas.indexOf(f),pos:f.pos};render();
- const dur=230,t0=performance.now()+320,tot=ruta.length*dur,suave=u=>u*u*(3-2*u);
+ // solo se mueve la ficha (transform); el tablero no se vuelve a dibujar en cada fotograma
+ const ini=f.pos,g0=TB.pt(ini),dur=210,t0=performance.now()+250,tot=ruta.length*dur;
+ const gf=()=>document.querySelector(`.mesa [data-f="${TB.vis&&TB.vis.i}"]`);let el=gf();if(el)el.style.willChange="transform";
  const cuadro=()=>{if(TB.pend!==pend||view!=="tablero")return;const t=performance.now()-t0;
   if(t>=tot){f.pos=ruta[ruta.length-1];TB.vis=null;TB.pend=null;return fin()}
-  if(t>0){const k=Math.min(ruta.length-1,Math.floor(t/dur)),a=k?ruta[k-1]:f.pos,u=(t-k*dur)/dur;TB.vis.pos=a+(ruta[k]-a)*u;const m=document.querySelector(".mesa");if(m)m.innerHTML=tableroSvg()}
+  if(t>0){const k=Math.min(ruta.length-1,Math.floor(t/dur)),a=k?ruta[k-1]:ini,u=(t-k*dur)/dur,pos=a+(ruta[k]-a)*u,P=TB.pt(pos);
+   if(!el||!el.isConnected)el=gf();if(el){el.setAttribute("transform",`translate(${(P.x-g0.x).toFixed(2)} ${(P.y-g0.y-Math.sin(Math.PI*u)*3).toFixed(2)})`)}}
   requestAnimationFrame(cuadro)};requestAnimationFrame(cuadro)}
 /* si la animación se interrumpe (abrir 📊, ⚙️, etc.), se completa el movimiento al volver */
 function terminaPend(){const d=TB&&TB.pend;if(!d)return false;TB.pend=null;TB.vis=null;if(d.ruta.length)d.f.pos=d.ruta[d.ruta.length-1];d.fin();return true}
@@ -183,7 +187,7 @@ VISTAS.versus=()=>{const sig=`<p>Toca la carta para continuar.</p>`,tp=`onclick=
  o+=`${liq("Mímica de películas","versus")}<p>Actúa: <b>${eqL(VS.a.nombre)}</b></p>`;
  if(VS.estado==="oculta")return o+`<p>Que solo mire quien vaya a actuar.</p><button class="big pri" onclick="VS.estado='ver';render()">Ver película</button>`;
  if(VS.estado==="ver")return o+`<div class="card" ${cs("versus")}>${esc(VS.q)}</div><button class="big pri" onclick="actuar()">Empezar (${TMP('mimica')} s)</button>`;
- if(VS.estado==="on")return o+`<h2 id="crono" class="crono">${VS.t}</h2><button class="big pri" onclick="finMimica(true)">¡Acertada!</button><button class="big" onclick="finMimica(false)">No la adivinan</button>`;
+ if(VS.estado==="on")return o+`<h2 id="crono" class="crono${VS.pausa?" tpausa":""}">${VS.t}</h2><button class="big pri" onclick="finMimica(true)">¡Acertada!</button><button class="big" onclick="finMimica(false)">No la adivinan</button>`;
  if(VS.estado==="acierta")return o+`<p>¿Qué equipo acertó?</p>`+EQ.lista.map((e,i)=>e===VS.a?"":`<button class="big" onclick="mimAcierta(${i})">${eqL(e.nombre)}</button>`).join("");
  if(VS.estado==="reparte")return o+`<p><b>${eqL(VS.g.nombre)}</b></p><p>Reparte 4 tragos. ¿A qué equipo?</p>`+EQ.lista.map((e,i)=>e===VS.g?"":`<button class="big" onclick="mimBebe(${i})">${eqL(e.nombre)}</button>`).join("");
  if(VS.estado==="rep")return o+repHtml();
@@ -193,10 +197,12 @@ function repartoIni(gan,perd,tot){const n=perd.m.length;VS.rep={gan,perd,quedan:
 function repMas(k,d){const r=VS.rep;if(!r||(d>0&&r.quedan<=0)||(d<0&&r.a[k]<=0))return;r.a[k]+=d;r.quedan-=d;render()}
 function repOk(){const r=VS.rep;if(!r||r.quedan)return;let h="";const ls=[];r.perd.m.forEach((p,k)=>{if(r.a[k]){h+=sumar([p],r.a[k]);ls.push(`${esc(p.name)} (${r.a[k]})`)}});VS.msg=`<p><b>Beben:</b> ${ls.join(", ")}</p>`+h;VS.rep=null;if(VS.tipo==="mimica")VS.estado="fin";render()}
 const repHtml=()=>{const r=VS.rep;return `<p><b>${eqL(r.gan.nombre)}</b></p><p>Repartid 4 tragos como queráis entre:</p><p><b>${eqL(r.perd.nombre)}</b></p><div class="panel">${r.perd.m.map((p,k)=>`<div class="row"><span>${esc(p.name)}</span> <button class="op" onclick="repMas(${k},-1)">−</button> <b>${r.a[k]}</b> <button class="op" onclick="repMas(${k},1)">+</button></div>`).join("")}</div><p><span>Quedan</span> <b>${r.quedan}</b></p><button class="big pri" ${r.quedan?"disabled":""} onclick="repOk()">Repartir</button>`};
-function actuar(){VS.estado="on";VS.fin=Date.now()+TMP('mimica')*1000;VS.t=TMP('mimica');render();
+function actuar(){VS.estado="on";VS.fin=Date.now()+TMP('mimica')*1000;VS.t=TMP('mimica');VS.pausa=false;render();mimLoop()}
+function mimToggle(){if(!VS||VS.estado!=="on")return;if(VS.pausa){VS.pausa=false;VS.fin=Date.now()+VS.resto;mimLoop()}else{VS.resto=Math.max(0,VS.fin-Date.now());VS.pausa=true;bsStop()}const e=$("#crono");if(e)e.classList.toggle("tpausa",VS.pausa)}
+function mimLoop(){
  timers.push(setInterval(()=>{const t=Math.ceil((VS.fin-Date.now())/1000);if(t<=0)return finMimica(false);if(t!==VS.t){VS.t=t;$("#crono").textContent=t}},200))}
 function mimQuien(e){return`<p><b>Beben:</b> ${e.m.map(p=>esc(p.name)).join(", ")}</p><p>+4 tragos cada uno</p>`+sumar(e.m,4)}
-function finMimica(ok){bsStop();if(ok){VS.estado="acierta";return render()}VS.estado="fin";VS.msg=`<p>Nadie ha acertado.</p>`+mimQuien(VS.a);render()}
+function finMimica(ok){bsStop();VS.pausa=false;if(ok){VS.estado="acierta";return render()}VS.estado="fin";VS.msg=`<p>Nadie ha acertado.</p>`+mimQuien(VS.a);render()}
 function mimAcierta(i){VS.g=EQ.lista[i];VS.estado="reparte";render()}
 function mimBebe(i){repartoIni(VS.g,EQ.lista[i],4);VS.estado="rep";render()}
 

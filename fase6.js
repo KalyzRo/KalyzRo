@@ -42,10 +42,12 @@ let T7={k:null,n:7,iv:null,msg:""};
 function t7fin(){ // se acabó el tiempo: +1 trago al jugador al que le tocaba
  const i=(view==="tablero"&&typeof TB!=="undefined"&&TB&&TB.c&&TB.c.tipo==="genio"&&TB.c.p)?S.players.indexOf(TB.c.p):S.turn;
  if(i<0||!S.players[i])return;T7.msg=`<div class="t7m">${beben([i])}</div>`;const e=document.querySelector(".t7");if(e)e.insertAdjacentHTML("afterend",T7.msg)}
+function t7tick(){const e=document.querySelector(".t7");if(!e){clearInterval(T7.iv);T7.iv=null;T7.k=null;T7.msg="";return}if(T7.n>0)T7.n--;e.textContent=T7.n>0?T7.n:"⏰";e.classList.toggle("fin",T7.n===0);if(T7.n===0){clearInterval(T7.iv);T7.iv=null;t7fin()}}
+function t7toggle(){if(T7.n<=0||!T7.k)return;if(T7.pausa){T7.pausa=false;T7.iv=setInterval(t7tick,1000)}else{clearInterval(T7.iv);T7.iv=null;T7.pausa=true}const e=document.querySelector(".t7");if(e)e.classList.toggle("tpausa",T7.pausa)}
 function t7ini(){const el=document.querySelector(".t7");
  if(!el){clearInterval(T7.iv);T7.iv=null;T7.k=null;T7.msg="";return}
  const k=el.dataset.k;
- if(T7.k!==k){T7.k=k;T7.msg="";T7.n=TMP('genio');clearInterval(T7.iv);T7.iv=setInterval(()=>{const e=document.querySelector(".t7");if(!e){clearInterval(T7.iv);T7.iv=null;T7.k=null;T7.msg="";return}if(T7.n>0)T7.n--;e.textContent=T7.n>0?T7.n:"⏰";e.classList.toggle("fin",T7.n===0);if(T7.n===0){clearInterval(T7.iv);T7.iv=null;t7fin()}},1000)}
- el.textContent=T7.n>0?T7.n:"⏰";el.classList.toggle("fin",T7.n===0);
+ if(T7.k!==k){T7.k=k;T7.msg="";T7.n=TMP('genio');clearInterval(T7.iv);T7.pausa=false;T7.iv=setInterval(t7tick,1000)}
+ el.textContent=T7.n>0?T7.n:"⏰";el.classList.toggle("fin",T7.n===0);el.classList.toggle("tpausa",!!T7.pausa);
  if(T7.n===0&&T7.msg&&!document.querySelector(".t7m"))el.insertAdjacentHTML("afterend",T7.msg)}
 {const r0=render;render=function(){r0.apply(this,arguments);t7ini()};const m0=modal;modal=function(){m0.apply(this,arguments);t7ini()}}

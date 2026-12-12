@@ -76,7 +76,7 @@ function tirarM(){if(E.paso!==3)return;E.res=lado();E.paso=4;render();
 
 /* La bomba */
 const TMP=k=>(S.tm&&S.tm[k])||({bomba:5,genio:7,mimica:60})[k];
-const bombaSvg=n=>`<svg class="bomba" viewBox="0 0 100 100"><circle cx="45" cy="60" r="33" fill="#1b1b24"/><circle cx="33" cy="48" r="9" fill="#fff" opacity=".3"/><path d="M58 24l12 9-7 9-12-9z" fill="#44445a"/><path d="M68 29q6-18 20-12" stroke="#c9a26b" stroke-width="4" fill="none"/><path d="M88 5l3 8 8-3-4 8 5 5-9 1-1 9-5-8-8 3 4-8-5-6 9 1z" fill="#ffb01f"/>${n===undefined?"":`<text id="crono" x="45" y="72" font-size="30" font-weight="900" fill="#ffd25a" stroke="#000" stroke-width="1" paint-order="stroke" text-anchor="middle">${n}</text>`}</svg>`;
+const bombaSvg=n=>`<svg class="bomba" viewBox="0 0 100 100"${typeof E==="object"&&E.pausa&&n!==undefined?' style="opacity:.45"':""}><circle cx="45" cy="60" r="33" fill="#1b1b24"/><circle cx="33" cy="48" r="9" fill="#fff" opacity=".3"/><path d="M58 24l12 9-7 9-12-9z" fill="#44445a"/><path d="M68 29q6-18 20-12" stroke="#c9a26b" stroke-width="4" fill="none"/><path d="M88 5l3 8 8-3-4 8 5 5-9 1-1 9-5-8-8 3 4-8-5-6 9 1z" fill="#ffb01f"/>${n===undefined?"":`<text id="crono" x="45" y="72" font-size="30" font-weight="900" fill="#ffd25a" stroke="#000" stroke-width="1" paint-order="stroke" text-anchor="middle">${n}</text>`}</svg>`;
 let mazoBomba=[];
 JUEGOS.bomba={nombre:"La Bomba",
  reset(){if(!mazoBomba.length)mazoBomba=mezcla(CARTAS.bomba);E={cat:mazoBomba.pop(),estado:"listo",t:TMP("bomba"),msg:""};S.turn%=S.players.length},
@@ -85,9 +85,11 @@ JUEGOS.bomba={nombre:"La Bomba",
   if(E.estado==="listo")return o+`<p>Empieza <b>${q}</b>. Tienes ${TMP('bomba')} segundos para decir una palabra y pasar.</p><button class="big pri" onclick="encender()">Encender la bomba</button>`;
   if(E.estado==="on")return o+`<p>La tiene <b>${q}</b></p><button class="big pri" onclick="pasar()">Pasar bomba</button>`;
   return `<div class="boom">¡BOOM!</div><div class="panel">${E.msg}</div><button class="big pri" onclick="bsOpen('bomba')">Otra bomba</button>`}};
-function encender(){if(E.estado!=="listo")return;E.estado="on";E.fin=Date.now()+TMP('bomba')*1000;E.t=TMP('bomba');
+function encender(){if(E.estado!=="listo")return;E.estado="on";E.fin=Date.now()+TMP('bomba')*1000;E.t=TMP('bomba');E.pausa=false;bombaLoop();render()}
+function bombaToggle(){if(bs!=="bomba"||E.estado!=="on")return;if(E.pausa){E.pausa=false;E.fin=Date.now()+E.resto;bombaLoop()}else{E.resto=Math.max(0,E.fin-Date.now());E.pausa=true;bsStop()}const e=document.querySelector("svg.bomba");if(e)e.style.opacity=E.pausa?.45:""}
+function bombaLoop(){
  timers.push(setInterval(()=>{const t=Math.ceil((E.fin-Date.now())/1000);
   if(t<=0)return explota();
-  if(t!==E.t){E.t=t;$("#crono").textContent=t;if(navigator.vibrate)navigator.vibrate(60)}},100));render()}
-function pasar(){if(Date.now()>=E.fin)return explota();S.turn=(S.turn+1)%S.players.length;E.t=TMP('bomba');E.fin=Date.now()+TMP('bomba')*1000;render()}
+  if(t!==E.t){E.t=t;$("#crono").textContent=t;if(navigator.vibrate)navigator.vibrate(60)}},100));}
+function pasar(){if(E.pausa){E.pausa=false;bombaLoop()}else if(Date.now()>=E.fin)return explota();S.turn=(S.turn+1)%S.players.length;E.t=TMP('bomba');E.fin=Date.now()+TMP('bomba')*1000;render()}
 function explota(){bsStop();E.estado="boom";E.msg=beben([S.turn]);if(navigator.vibrate)navigator.vibrate([300,100,300]);render()}

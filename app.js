@@ -75,7 +75,7 @@ const cross=(bg,a,b)=>r(0,0,60,60,bg)+r(16,0,14,60,a)+r(0,23,60,14,a)+(b?r(20,0,
 const FLAGS=[["de","Alemán",hs(["#000","#d00","#fc0"])],["ca","Catalán",hs("#fc0 #d00 #fc0 #d00 #fc0 #d00 #fc0 #d00 #fc0".split(" "))],["zh","Chino",r(0,0,60,60,"#de2910")+'<text x="8" y="34" font-size="28" fill="#ffde00">★</text>'],["es","Español",r(0,0,60,60,"#c60b1e")+r(0,15,60,30,"#ffc400")],["fi","Finlandés",cross("#fff","#003580")],["fr","Francés",vs(["#0055a4","#fff","#ef4135"])],["gl","Gallego",r(0,0,60,60,"#fff")+'<path d="M0 0L60 60" stroke="#09c" stroke-width="14"/>'],["en","Inglés",'<defs><clipPath id="enA"><path d="M0 0H60L0 60Z"/></clipPath><clipPath id="enB"><path d="M60 0V60H0Z"/></clipPath></defs><g clip-path="url(#enA)"><rect x="0" y="0.00" width="60" height="8.87" fill="#b22234"/><rect x="0" y="8.57" width="60" height="8.87" fill="#fff"/><rect x="0" y="17.14" width="60" height="8.87" fill="#b22234"/><rect x="0" y="25.71" width="60" height="8.87" fill="#fff"/><rect x="0" y="34.29" width="60" height="8.87" fill="#b22234"/><rect x="0" y="42.86" width="60" height="8.87" fill="#fff"/><rect x="0" y="51.43" width="60" height="8.87" fill="#b22234"/><rect x="0" y="0" width="26" height="26" fill="#3c3b6e"/><circle cx="5" cy="5" r="1.1" fill="#fff"/><circle cx="12" cy="5" r="1.1" fill="#fff"/><circle cx="19" cy="5" r="1.1" fill="#fff"/><circle cx="5" cy="12" r="1.1" fill="#fff"/><circle cx="12" cy="12" r="1.1" fill="#fff"/><circle cx="19" cy="12" r="1.1" fill="#fff"/><circle cx="5" cy="19" r="1.1" fill="#fff"/><circle cx="12" cy="19" r="1.1" fill="#fff"/><circle cx="19" cy="19" r="1.1" fill="#fff"/></g><g clip-path="url(#enB)"><rect width="60" height="60" fill="#012169"/><path d="M0 0L60 60M60 0L0 60" stroke="#fff" stroke-width="10"/><path d="M0 0L60 60M60 0L0 60" stroke="#c8102e" stroke-width="4"/><path d="M30 0V60M0 30H60" stroke="#fff" stroke-width="16"/><path d="M30 0V60M0 30H60" stroke="#c8102e" stroke-width="9"/></g><path d="M60 0L0 60" stroke="#fff" stroke-width="1.5"/>'],["it","Italiano",vs(["#009246","#fff","#ce2b37"])],["ja","Japonés",r(0,0,60,60,"#fff")+'<circle cx="30" cy="30" r="15" fill="#bc002d"/>'],["no","Noruego",cross("#ba0c2f","#fff","#00205b")],["pt","Portugués",r(0,0,24,60,"#006600")+r(24,0,36,60,"#e00")+'<circle cx="24" cy="30" r="9" fill="#ffd400"/><circle cx="24" cy="30" r="5" fill="#e00"/>'],["ru","Ruso",hs(["#fff","#0039a6","#d52b1e"])],["sv","Sueco",cross("#006aa7","#fecc00")],["eu","Vasco",r(0,0,60,60,"#d52b1e")+'<path d="M0 0L60 60M60 0L0 60" stroke="#009b48" stroke-width="9"/><path d="M30 0V60M0 30H60" stroke="#fff" stroke-width="9"/>']];
 function modal(html,c){$("#over").innerHTML=`<div class="modal ${c||""}"><div>${html}</div></div>`}
 const close=()=>$("#over").innerHTML="";
-const PADRE={game:()=>mode==="combi"?"combi":"classic",combi:"classic",classic:"menu",bs:"menu",bsg:"bs",tabcfg:"menu",tablero:"tabcfg",romance:"menu",rocfg:"romance",rojuego:"rocfg",equipos:"menu",versus:"equipos",biblio:"menu",bcat:"biblio",bsolos:"biblio",rep:"biblio",settings:()=>back,score:()=>back,join:()=>back,edit:()=>back,buzon:"menu",colores:"settings",players:"mode",mode:"lang"};
+const PADRE={game:()=>mode==="combi"?"combi":"classic",combi:"classic",classic:"menu",bs:"menu",bsg:"bs",tabcfg:"menu",tablero:"tabcfg",romance:"menu",rocfg:"romance",rojuego:"rocfg",equipos:"menu",versus:"equipos",biblio:"menu",bcat:"biblio",bsolos:"biblio",rep:"biblio",settings:()=>back,score:()=>back,join:()=>joinEd?"edit":back,edit:()=>back,buzon:"menu",colores:"settings",players:"mode",mode:"lang"};
 const padre=v=>{const p=PADRE[v];return typeof p==="function"?p():p};
 let navNoPush=false;
 function go(v){const antes=view;if(typeof bsStop==="function"){bsStop();if(v==="bsg")bsVolver();if(v==="tablero")tableroVolver()}view=v;if(v==="game"&&!card&&kind!=="vor"){round()}else render();scrollTo(0,0);
@@ -119,7 +119,7 @@ function game(){const p=S.players[S.turn];let o=gameTop()+liq(NOMBRES[kind]||NOM
  if(kind==="vor")o+=`<p>Turno de ${esc(p.name)}</p>`+(card?`<div class="card" ${cs("vor")}>${esc(card)}</div>${who}<button class="big pri" onclick="turn()">Hecho</button><button class="big" onclick="refuse()">Me niego (+2 tragos)</button>`:`<button class="big" ${cc("vor")} onclick="next('verdad')">Verdad</button><button class="big" ${cc("vor")} onclick="next('reto')">Reto</button>`);
  else if(kind==="genio")o+=`${flipped?"":`<div class="t7" data-k="${esc(card[0])}">7</div>`}<button class="card flip ${flipped?"back":""}" ${cs("genio")} onclick="${flipped?"turn()":"flip()"}">${esc(card[flipped?1:0])}</button>${who}<p>${flipped?"Quien acertó primero reparte tragos.":"Toca la carta para ver la respuesta."}</p>`+(flipped?nextBtn:"");
  else{o+=`<div class="card${kind==="popular"&&!votes.length?"":" tap"}" ${cs(kind)} ${kind==="popular"?(votes.length?`onclick="drinkVoted()"`:""):tapC}>${esc(card)}</div>${who}`;
-  if(kind==="prefieres")o+=`<p>Quien prefiera la primera opción levanta la mano; luego, quien prefiera la segunda. La minoría bebe (si hay empate, nadie bebe).</p>`+nextBtn;
+  if(kind==="prefieres")o+=`<p>Levantad la mano quienes prefiráis la primera opción y dejadla abajo quienes prefiráis la segunda. La minoría bebe (si hay empate, nadie bebe).</p>`+nextBtn;
   if(kind==="yonunca")o+=`<p>Quien lo haya hecho, que levante la mano.</p>`+nextBtn;
   if(kind==="camarero")o+=`<p>Apuntad los tragos repartidos en 📊.</p>`+nextBtn;
   if(kind==="popular")o+=`<p>A la de tres, señalad. Marca al más votado (a todos si hay empate).</p><div class="grid">${S.players.map((q,i)=>`<button class="em ${votes.includes(i)?"sel":""}" aria-pressed="${votes.includes(i)}" onclick="vote(${i})">${tok(q.e)}<br>${esc(q.name)}</button>`).join("")}</div>${votes.length?"<p>Toca la carta para continuar.</p>":""}`}
@@ -133,8 +133,8 @@ function pick(i){const v=$("#name").value,x=$(".tira").scrollLeft;sel=sel===i?-1
 const list=()=>S.players.map((p,i)=>`<div class="row panel">${tok(p.e)}<span>${esc(p.name)}</span><button aria-label="Quitar" onclick="quitar(${i})">✕</button></div>`).join("");
 function quitar(i){S.players.splice(i,1);if(i<S.turn)S.turn--;if(S.turn>=S.players.length)S.turn=0;card="";save();render();votes=[];flipped=false;E.sucio=true}
 let back="menu";
-function open_(v){if(!["score","join","settings","edit"].includes(view))back=view;go(v)}
-const gameTop=()=>`<div class="top"><span><button onclick="atras()">${padre(view)==="menu"?"← Menú":"←"}</button> <button aria-label="Ajustes" onclick="open_('settings')">⚙️</button></span><button onclick="open_('score')">📊</button><button onclick="open_('join')">+ Jugador</button></div>`;
+let joinEd=false;function open_(v){if(!["score","join","settings","edit"].includes(view))back=view;go(v)}
+const gameTop=()=>`<div class="top"><button onclick="atras()">${padre(view)==="menu"?"← Menú":"←"}</button><span><button onclick="open_('score')">📊</button> <button aria-label="Ajustes" onclick="open_('settings')">⚙️</button></span></div>`;
 function bar(){return ""}
 const marcador=()=>`<div class="tres">${S.players.map((p,i)=>`<div class="ficha">${tok(p.e)}<b class="nom">${esc(p.name)}</b>${KEYS.map(([k,l])=>`<div class="met"><span>${l}</span><div><button aria-label="Restar ${l} a ${esc(p.name)}" onclick="add(${i},'${k}',-1)">−</button><b>${p[k]}</b><button aria-label="Sumar ${l} a ${esc(p.name)}" onclick="add(${i},'${k}',1)">+</button></div></div>`).join("")}</div>`).join("")}</div>`;
 function render(){let o="";
@@ -148,10 +148,10 @@ function render(){let o="";
  if(view==="bs")o=gameTop()+`<h2>Beber y Sufrir</h2>`+Object.keys(JUEGOS).map(k=>`<button class="big pri" onclick="bsOpen('${k}')">${JUEGOS[k].nombre}</button>`).join("");
  if(view==="bsg")o=bsHtml()+bar();
  if(view==="score")o=`<button onclick="go(back)">← Volver</button><h2>Marcador y deudas</h2>`+marcador();
- if(view==="join")o=`<button onclick="go(back)">← Volver</button><h2>Añadir jugador</h2>${form()}<div class="lista">${list().replace(/<button[^>]*>✕<\/button>/g,"")}</div>`;
+ if(view==="join")o=`<button onclick="go(joinEd?'edit':back);joinEd=false">← Volver</button><h2>Añadir jugador</h2>${form()}<div class="lista">${list().replace(/<button[^>]*>✕<\/button>/g,"")}</div>`;
  if(view==="settings")o=`<button onclick="go(back)">← Volver</button><h2>Ajustes</h2><button class="big" onclick="idiomaModal()">Cambiar idioma</button><button class="big" onclick="size()">Cambiar tamaño de letra</button><button class="big" onclick="go('edit')">Editar jugadores</button>${tiemposUI()}<button class="big" onclick="go('colores')">Colores de los grupos</button><button class="big" onclick="compartir()">Compartir la app</button>`;
  if(view==="colores")o=`<button onclick="go('settings')">← Volver</button><h2>Colores de los grupos</h2><div class="panel">${[["yonunca","Yo Nunca"],["vor","Verdad o Reto"],["camarero","Camarero"],["genio","Genio y Borracho"],["popular","EresPopular"],["picante","Picantes (Alcohol y Romance)"],["versus","Versus"]].map(([k,n])=>`<label class="colr"><span class="muestra" ${cc(k)}>${n}</span><input type="color" value="${COL(k)}" onchange="S.col=S.col||{};S.col[\'${k}\']=this.value;save();render()"></label>`).join("")}</div><button class="big" onclick="S.col={};save();render()">Restaurar colores</button>`;
- if(view==="edit")o=`<button onclick="go('settings')">← Volver</button><h2>Editar jugadores</h2>`+S.players.map((p,i)=>`<div class="row panel">${tok(p.e)}<input aria-label="Nombre" maxlength="20" value="${esc(p.name)}" onchange="renombrar(${i},this.value)"><button aria-label="Quitar" ${S.players.length<=2?"disabled":""} onclick="quitar(${i})">✕</button></div>`).join("")+`<p>Para quitar a alguien tienen que quedar al menos 2 jugadores.</p>`;
+ if(view==="edit")o=`<button onclick="go('settings')">← Volver</button><h2>Editar jugadores</h2>`+S.players.map((p,i)=>`<div class="row panel">${tok(p.e)}<input aria-label="Nombre" maxlength="20" value="${esc(p.name)}" onchange="renombrar(${i},this.value)"><button aria-label="Quitar" ${S.players.length<=2?"disabled":""} onclick="quitar(${i})">✕</button></div>`).join("")+`<button class="big pri" onclick="joinEd=true;go('join')">Añadir jugador</button><p>Para quitar a alguien tienen que quedar al menos 2 jugadores.</p>`;
  if(VISTAS[view])o=VISTAS[view]();
  $("#pie").innerHTML="";$("#app").innerHTML=o;const barra=$("#app .bar");if(barra)$("#pie").appendChild(barra);document.documentElement.style.fontSize=(S.size||16)+"px";ajustar()}
 // encoge el contenido lo necesario para que quepa sin desplazarse (hasta un mínimo legible)
@@ -177,3 +177,21 @@ function size(){S.size=({16:18,18:20,20:16})[S.size||16];save();render()}
 function renombrar(i,v){v=v.trim();if(v){S.players[i].name=v;card="";votes=[];flipped=false;save()}render()}
 render();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+/* ---- instalar la app y evitar recargas ---- */
+let instEv=null;
+const esApp=()=>(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+const esIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const tI=t=>window.i18nT?i18nT(t):t;
+function cierraInst(recuerda){const e=document.getElementById("inst");if(e)e.remove();if(recuerda){try{sessionStorage.setItem("noInst","1")}catch(x){}}}
+function ofreceInstalar(){let n=0;try{n=sessionStorage.getItem("noInst")}catch(x){}if(n||esApp()||document.getElementById("inst"))return;
+ const ios=!instEv&&esIOS();if(!instEv&&!ios)return;
+ const d=document.createElement("div");d.id="inst";
+ d.innerHTML=`<b>${tI("Instalar KalyzRo")}</b><span>${ios?tI("Para instalarla: toca el botón Compartir y elige «Añadir a pantalla de inicio»."):tI("Úsala como una app: se abre a pantalla completa y funciona sin conexión.")}</span><div>${ios?"":`<button class="pri" id="iok">${tI("Instalar")}</button>`}<button id="ino">${ios?tI("Vale"):tI("Ahora no")}</button></div>`;
+ document.body.appendChild(d);
+ const ok=document.getElementById("iok");if(ok)ok.onclick=async()=>{const e=instEv;instEv=null;cierraInst(false);if(e){e.prompt();try{await e.userChoice}catch(x){}}};
+ document.getElementById("ino").onclick=()=>cierraInst(true)}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;setTimeout(ofreceInstalar,600)});
+addEventListener("appinstalled",()=>{instEv=null;cierraInst(false)});
+addEventListener("load",()=>setTimeout(ofreceInstalar,1500));
+// es una app, no una pestaña: sin recargar con teclado (el gesto de bajar para recargar se anula en CSS)
+addEventListener("keydown",e=>{const k=(e.key||"").toLowerCase();if(k==="f5"||((e.ctrlKey||e.metaKey)&&k==="r"))e.preventDefault()});

@@ -37,17 +37,17 @@ let pasoEquipo=0;
 
 /* ---------- Tablero ---------- */
 const CAS={yonunca:["Yo Nunca","","YN"],vor:["Verdad o Reto","","VR"],camarero:["Camarero","","CA"],genio:["Genio y Borracho","","GB"],popular:["EresPopular","","EP"],prefieres:["¿Qué prefieres?","","QP"],picante:["Picante","","PI"],versus:["Versus","","VS"]};
-const ESP={cambio:["Intercambio","#0f8b8d","⇄"],todos:["Todos beben","#c9820a","★"],levanta:["Levantarse","#c9820a","↑"],ex:["El ex","#c9820a","♥"],culo:["Toque rápido","#c9820a","☛"],quieto:["Estatua","#c9820a","■"],rojo:["Prenda roja","#c9820a","●"],impar:["Edad impar","#c9820a","#"],solteros:["Solteros","#c9820a","1"],pareja:["Parejas","#c9820a","2"],condon:["Preservativo","#c9820a","◊"],fuerte:["Más fuerte","#c9820a","▲"],virgen:["Más virgen","#c9820a","○"],fantasma:["Más fantasma","#c9820a","☁"]};
+const ESP={cambio:["Intercambio","#0f8b8d","⇄"],todos:["Todos beben","#c9820a","★"],levanta:["Levantarse","#c9820a","↑"],ex:["El ex","#c9820a","♥"],culo:["Toque rápido","#c9820a","☛"],quieto:["Estatua","#c9820a","■"],rojo:["Prenda roja","#c9820a","●"],impar:["Edad impar","#c9820a","#"],solteros:["Solteros","#c9820a","1"],pareja:["Parejas","#c9820a","2"],pico:["Dar un pico","#c9820a","❤"],copa:["Copa llena","#c9820a","◗"],condon:["Preservativo","#c9820a","◊"],fuerte:["Más fuerte","#c9820a","▲"],virgen:["Más virgen","#c9820a","○"],fantasma:["Más fantasma","#c9820a","☁"]};
 /* texto, chupitos y, si procede, "libra" (se marca a quien se salva y bebe el resto). todos/culo no piden marcar */
-const ESPT={todos:["¡Todos beben 1 chupito!"],levanta:["El último en levantarse bebe 2 chupitos.",2],ex:["El último en decir el nombre de su ex bebe 3 chupitos.",3],culo:["El primero en tocar un culo que no sea el suyo reparte 4 chupitos."],quieto:["El primero que se mueva bebe 2 chupitos.",2],rojo:["Quien lleve una prenda roja se libra; el resto bebe 1 chupito.",1,"libra"],impar:["Quien tenga una edad impar bebe 1 chupito.",1],solteros:["Los solteros beben 3 chupitos por estar solos.",3],pareja:["Quien tenga pareja bebe 1 chupito, por presumido.",1],condon:["Quien tenga un preservativo bebe 2 chupitos, a ver si lo usas.",2],fuerte:["El/la más fuerte reparte 2 chupitos."],virgen:["El/la más virgen bebe 3 chupitos.",3],fantasma:["El/la más fantasma reparte 2 chupitos."]};
+const ESPT={todos:["¡Todos beben 1 chupito!"],levanta:["El último en levantarse bebe 2 chupitos.",2],ex:["El último en decir el nombre de su ex bebe 3 chupitos.",3],culo:["El primero en tocar un culo que no sea el suyo reparte 4 chupitos."],quieto:["El primero que se mueva bebe 2 chupitos.",2],rojo:["Quien lleve una prenda roja se libra; el resto bebe 1 chupito.",1,"libra"],impar:["Quien tenga una edad impar bebe 1 chupito.",1],solteros:["Los solteros beben 3 chupitos por estar solos.",3],pareja:["Quien tenga pareja bebe 1 chupito, por presumido.",1],condon:["Quien tenga un preservativo bebe 2 chupitos, a ver si lo usas.",2],fuerte:["El/la más fuerte reparte 2 chupitos."],virgen:["El/la más virgen bebe 3 chupitos.",3],fantasma:["El/la más fantasma reparte 2 chupitos."],pico:["Todos deben dar un pico a alguien. Quien no lo haga bebe 3 chupitos.",3],copa:["Quien tenga la copa más llena la vacía hasta la mitad."]};
 const CHUP={1:"+1 chupito",2:"+2 chupitos",3:"+3 chupitos"};
 let cfg={n:69,equipos:false,mix:{yonunca:25,vor:25,camarero:15,genio:20,popular:15,prefieres:10,picante:0,versus:20}},TB=null;
 const mixActivo=()=>Object.keys(cfg.mix).filter(k=>cfg.equipos||k!=="versus").reduce((o,k)=>(o[k]=cfg.mix[k],o),{});
 function pctM(m,k){const t=Object.values(m).reduce((a,b)=>a+b,0);return (t?Math.round(m[k]*100/t):0)+"%"}
 function mover(k,v){cfg.mix[k]=+v;const m=mixActivo();document.querySelectorAll("[data-m] .mp").forEach(s=>s.textContent=pctM(m,s.parentNode.dataset.m));$("#jugar").disabled=!Object.values(m).some(x=>x>0)}
 VISTAS.tabcfg=()=>{const m=mixActivo();return gameTop()+`<h2>Tablero</h2>${TB&&!TB.gana?`<button class="big" onclick="go('tablero')">Continuar partida</button>`:""}<p>Casillas</p><div>${[48,69,90].map(n=>opcion(cfg.n===n,n,`cfg.n=${n};render()`)).join(" ")}</div><p></p><div>${opcion(!cfg.equipos,"Individual","cfg.equipos=false;render()")} ${opcion(cfg.equipos,"Por equipos","cfg.equipos=true;render()")}</div><div class="panel dos">${Object.keys(m).map(k=>`<label class="mix" style="border-left:8px solid ${COL(k)};padding-left:8px"><span data-m="${k}"><span class="mn">${CAS[k][0]}</span> <span class="mp">${pctM(m,k)}</span></span><input type="range" min="0" max="100" step="5" value="${m[k]}" oninput="mover('${k}',this.value)"></label>`).join("")}</div><button id="jugar" class="big pri" ${Object.values(m).some(x=>x>0)?"":"disabled"} onclick="cfg.equipos?pedirEquipos(crearTablero):crearTablero()">Empezar partida</button>`};
-function crearTablero(){const m=mixActivo(),esp=mezcla(Object.keys(ESP).filter(k=>k!=="cambio"||S.players.length>1)).slice(0,6);
- const casillas=Array.from({length:cfg.n-1},(_,i)=>i%5===4?robar("esp",esp):sorteo(m));
+function crearTablero(){const m=mixActivo(),esp=mezcla(Object.keys(ESP).filter(k=>k!=="cambio"||S.players.length>1));
+ const casillas=Array.from({length:cfg.n-1},(_,i)=>i%5===4&&esp.length?esp.pop():sorteo(m));
  TB={n:cfg.n,casillas,equipos:cfg.equipos,turno:0,fase:"listo",gana:null,vis:null,dado:1,
   fichas:cfg.equipos?EQ.lista.map(e=>({eq:e,pos:0,v:0})):S.players.map(p=>({p,pos:0,v:0}))};go("tablero")}
 function fichasAlDia(){if(TB.equipos){sincronizar();TB.fichas=TB.fichas.filter(f=>EQ.lista.includes(f.eq))}
@@ -102,8 +102,8 @@ function tableroSvg(){tabCol();const g=geoTab(),{pad,cs,C,R,W,H}=g;
  ${(rs.length<bw*bh?[]:[[-.32,.3],[.32,.36]]).map(([a,b])=>iconoFrame("estrella",cx+a*bw*cs,cy+b*bh*cs)).join("")}`;
  const top=["martini","luna","whisky","estrella","vino","chupito","martini"],adorno=top.map((t,i)=>iconoFrame(t,34+i*(W-68)/6,12)+iconoFrame(top[(i+3)%7],34+i*(W-68)/6,H-12)).join("");
  const enCas={},fich=TB.fichas.map((f,i)=>{const pos=TB.vis&&TB.vis.i===i?TB.vis.pos:f.pos,k=enCas[pos]=(enCas[pos]||0)+1;
-  const ce=pos>=TB.n?{x:cx,y:cy+s*34}:g.cen(g.cel[pos]),ang=(k-1)*2.1+.6,rr=k===1?0:cs*.2,x=ce.x+rr*Math.cos(ang),y=ce.y+rr*Math.sin(ang),r=Math.max(8,cs*.26);
-  return `<g class="${i===TB.turno?"turno":""}">${i===TB.turno?`<circle class="halo" cx="${x}" cy="${y}" r="${r*1.9}" fill="#ffe27a" opacity=".5"/><circle class="halo2" cx="${x}" cy="${y}" r="${r*1.35}" fill="none" stroke="#fff3b0" stroke-width="3"/>`:""}<ellipse cx="${x}" cy="${y+r*.85}" rx="${r}" ry="${r*.38}" fill="#000" opacity=".45"/>${f.p&&f.p.e!==undefined?embG(f.p.e,x-r*1.15,y-r*1.15-1.5,r*2.3):`<circle cx="${x}" cy="${y-1.5}" r="${r}" fill="hsl(${TB.fichas.indexOf(f)*67%360} 80% 46%)" stroke="#fff6ec" stroke-width="2"/><text x="${x}" y="${y+r*.3}" font-size="${r*1.0}" font-weight="900" fill="#fff" text-anchor="middle">${nombreF(f).slice(0,2)}</text>`}</g>`}).sort((a,b)=>a.includes("halo")-b.includes("halo")).join("");
+  const meta_={x:cx,y:cy+s*34},lo=Math.floor(pos),fr=pos-lo,P0=lo>=TB.n?meta_:g.cen(g.cel[lo]),P1=lo+1>=TB.n?meta_:g.cen(g.cel[lo+1]),ce=fr>0?{x:P0.x+(P1.x-P0.x)*fr,y:P0.y+(P1.y-P0.y)*fr}:P0,ang=(k-1)*2.1+.6,rr=k===1?0:cs*.2,x=ce.x+rr*Math.cos(ang),y=ce.y+rr*Math.sin(ang),r=Math.max(9,cs*.3);
+  return `<g class="${i===TB.turno?"fturno":""}">${i===TB.turno?`<circle class="halo" cx="${x}" cy="${y}" r="${r*1.9}" fill="#ffe27a" opacity=".5"/><circle class="halo2" cx="${x}" cy="${y}" r="${r*1.35}" fill="none" stroke="#fff3b0" stroke-width="3"/>`:""}<ellipse cx="${x}" cy="${y+r*.85}" rx="${r}" ry="${r*.38}" fill="#000" opacity=".45"/>${f.p&&f.p.e!==undefined?embG(f.p.e,x-r*1.15,y-r*1.15-1.5,r*2.3):`<circle cx="${x}" cy="${y-1.5}" r="${r}" fill="hsl(${TB.fichas.indexOf(f)*67%360} 80% 46%)" stroke="#fff6ec" stroke-width="2"/><text x="${x}" y="${y+r*.3}" font-size="${r*1.0}" font-weight="900" fill="#fff" text-anchor="middle">${nombreF(f).slice(0,2)}</text>`}</g>`}).sort((a,b)=>a.includes("halo")-b.includes("halo")).join("");
  return `<svg viewBox="0 0 ${W} ${H}" class="tab" role="img" aria-label="Tablero"><defs>${defs}
 <linearGradient id="brillo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
 <linearGradient id="metaG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${TM}"/><stop offset="1" stop-color="${TM2}"/></linearGradient>
@@ -124,8 +124,12 @@ function tirar(){if(TB.fase!=="listo"||TB.gana)return;const f=TB.fichas[TB.turno
  wait(gira,60);
  const sigue=()=>anima(f,ruta,()=>llegar(f))}
 // mueve la ficha casilla a casilla y al terminar ejecuta fin()
-function anima(f,ruta,fin){if(!ruta.length){TB.pend=null;return fin()}TB.pend={f,ruta,fin};TB.fase="mueve";TB.vis={i:TB.fichas.indexOf(f),pos:f.pos};render();
- let j=0;const paso=()=>{if(j<ruta.length){TB.vis.pos=ruta[j++];render();wait(paso,220)}else{f.pos=ruta[ruta.length-1];TB.vis=null;TB.pend=null;fin()}};wait(paso,350)}
+function anima(f,ruta,fin){if(!ruta.length){TB.pend=null;return fin()}const pend=TB.pend={f,ruta,fin};TB.fase="mueve";TB.vis={i:TB.fichas.indexOf(f),pos:f.pos};render();
+ const dur=230,t0=performance.now()+320,tot=ruta.length*dur,suave=u=>u*u*(3-2*u);
+ const cuadro=()=>{if(TB.pend!==pend||view!=="tablero")return;const t=performance.now()-t0;
+  if(t>=tot){f.pos=ruta[ruta.length-1];TB.vis=null;TB.pend=null;return fin()}
+  if(t>0){const k=Math.min(ruta.length-1,Math.floor(t/dur)),a=k?ruta[k-1]:f.pos,u=(t-k*dur)/dur;TB.vis.pos=a+(ruta[k]-a)*u;const m=document.querySelector(".mesa");if(m)m.innerHTML=tableroSvg()}
+  requestAnimationFrame(cuadro)};requestAnimationFrame(cuadro)}
 /* si la animación se interrumpe (abrir 📊, ⚙️, etc.), se completa el movimiento al volver */
 function terminaPend(){const d=TB&&TB.pend;if(!d)return false;TB.pend=null;TB.vis=null;if(d.ruta.length)d.f.pos=d.ruta[d.ruta.length-1];d.fin();return true}
 function ganar(){const g=TB.fichas.find(f=>f.pos>=TB.n);if(g){TB.gana=nombreF(g);TB.fase="listo";close_();render();return true}return false}
@@ -133,7 +137,8 @@ function ganar(){const g=TB.fichas.find(f=>f.pos>=TB.n);if(g){TB.gana=nombreF(g)
 function picPool(){const NN=["Suave","Calentando","Extremo"],l=[],k=new Map();
  const juntar=on=>{for(const m in CARTAS.romance)for(const n in CARTAS.romance[m])if(on(+n))for(const t of CARTAS.romance[m][n])if(typeof t==="string"&&!k.has(t)){k.set(t,m);l.push(t)}};
  juntar(n=>nivOn(NN[n-1]));if(!l.length)juntar(()=>true);return{l,k}}
-function llegar(f){if(ganar())return;const tipo=TB.casillas[f.pos-1],p=activo(f);TB.fase="carta";TB.c={tipo,p,votos:[],ver:false};
+function llegar(f){if(ganar())return;let tipo=TB.casillas[f.pos-1];const p=activo(f);
+ if(ESP[tipo])TB.casillas[f.pos-1]=sorteo(mixActivo());TB.fase="carta";TB.c={tipo,p,votos:[],ver:false};
  if(!tipo){if(TB.cad>0)return finTurno();TB.fase="listo";return render()}
  if(tipo==="genio")TB.c.q=robar("genio",CARTAS.genio);
  else if(tipo==="versus")TB.c.q=robar("duelo",CARTAS.duelos);
@@ -149,7 +154,7 @@ function carta(){TB.oculta=false;const c=TB.c,ct=c.tipo==="picante"?(c.sub||"yon
   else if(!e[1])o+=T(e[0],"especial()",0)+H;
   else{const sel=c.sel||(c.sel=[]),n=e[2]?S.players.length-sel.length:sel.length;
    o+=L+`<div class="card" >${esc(e[0])}</div>${W}<p>${e[2]?"Marca a quien lleva algo rojo (se libran):":"Marca a quien debe beber:"}</p><div class="chips">${S.players.map((p,i)=>opcion(sel.includes(i),esc(p.name),`marcaEsp(${i})`)).join("")}</div><button class="big pri" onclick="aplicaEsp()">${n?"Aplicar chupitos":"Nadie bebe"}</button>`}}
- else o+=T(esc(c.q),"finTurno()")+(c.tipo==="prefieres"?"<p>Levantad la mano quienes prefiráis la primera opción. La minoría bebe.</p>":"")+H;
+ else o+=T(esc(c.q),"finTurno()")+(c.tipo==="prefieres"?"<p>Levantad la mano quienes prefiráis la primera opción y dejadla abajo quienes prefiráis la segunda. La minoría bebe (si hay empate, nadie bebe).</p>":"")+H;
  modal(o,"solo")}
 function marcaEsp(i){const v=TB.c.sel||[];TB.c.sel=v.includes(i)?v.filter(x=>x!==i):[...v,i];carta()}
 function aplicaEsp(){const c=TB.c,e=ESPT[c.tipo],sel=c.sel||[],ids=e[2]?S.players.map((_,i)=>i).filter(i=>!sel.includes(i)):sel;let av="";

@@ -24,8 +24,8 @@ const bib=()=>{const b=S.bib=S.bib||{mias:{},oc:{},ed:{},usar:true};b.meta=b.met
 const clave=c=>JSON.stringify(c);
 function lista(cat){const b=bib(),oc=b.oc[cat]||[],ed=b.ed[cat]||{};
  const mt=b.meta[cat]||{};
- const base=(CARTAS_BASE[cat]||[]).map(c=>({src:"base",k:clave(c),v:ed[clave(c)]!==undefined?ed[clave(c)]:c,niv:(mt[clave(c)]||{}).niv||((CARTAS_META[cat]||{})[c]||{}).niv,pic:(mt[clave(c)]||{}).pic!==undefined?(mt[clave(c)]||{}).pic:((CARTAS_META[cat]||{})[c]||{}).pic})).filter(x=>!oc.includes(x.k));
- const mias=(b.mias[cat]||[]).map((c,i)=>({src:"mia",i,o:c,v:cat==="genio"?[c.t,c.a]:c.t,niv:c.niv,pic:c.pic}));return[...base,...mias]}
+ const et=(b.edt||{})[cat]||{},base=(CARTAS_BASE[cat]||[]).map(c=>({src:"base",k:clave(c),ts:ed[clave(c)]!==undefined?(et[clave(c)]||1):0,v:ed[clave(c)]!==undefined?ed[clave(c)]:c,niv:(mt[clave(c)]||{}).niv||((CARTAS_META[cat]||{})[c]||{}).niv,pic:(mt[clave(c)]||{}).pic!==undefined?(mt[clave(c)]||{}).pic:((CARTAS_META[cat]||{})[c]||{}).pic})).filter(x=>!oc.includes(x.k));
+ const mias=(b.mias[cat]||[]).map((c,i)=>({src:"mia",i,o:c,ts:c.ts||(i+1),v:cat==="genio"?[c.t,c.a]:c.t,niv:c.niv,pic:c.pic}));return[...base,...mias].sort((x,y)=>(y.ts||0)-(x.ts||0))}
 const textoH=(cat,v)=>cat==="genio"?`<span>${esc(v[0])}</span>  →  <span>${esc(v[1])}</span>`:`<span>${esc(v)}</span>`;
 const texto=(cat,v)=>cat==="genio"?v[0]+"  →  "+v[1]:v;
 function aplicarBiblio(){const b=bib();USR.clear();
@@ -57,9 +57,9 @@ function formCarta(cat,n){const it=n>=0?lista(cat)[n]:null,g=cat==="genio",extra
  `<button class="big pri" onclick="guardarCarta('${cat}',${n})">Guardar</button><button class="big" onclick="close_()">Cancelar</button>`)}
 function guardarCarta(cat,n){const t=$("#ct").value.trim(),g=cat==="genio",a=g?$("#ca").value.trim():"";if(!t||(g&&!a))return;
  const b=bib(),it=n>=0?lista(cat)[n]:null,niv="Suave",pic=false;
- if(!it)(b.mias[cat]=b.mias[cat]||[]).push({t,a,niv,pic});
- else if(it.src==="mia")Object.assign(b.mias[cat][it.i],{t,a});
- else(b.ed[cat]=b.ed[cat]||{})[it.k]=g?[t,a]:t;
+ if(!it)(b.mias[cat]=b.mias[cat]||[]).push({t,a,niv,pic,ts:Date.now()});
+ else if(it.src==="mia")Object.assign(b.mias[cat][it.i],{t,a,ts:Date.now()});
+ else{(b.ed[cat]=b.ed[cat]||{})[it.k]=g?[t,a]:t;((b.edt=b.edt||{})[cat]=b.edt[cat]||{})[it.k]=Date.now()}
  aplicarBiblio();save();close_();render()}
 function confirmarBorrar(cat,n){if(lista(cat).length<=1)return modal('<p>Debe quedar al menos una carta.</p><button class="pri" onclick="close_()">Vale</button>');
  modal(`<p>¿Eliminar esta carta?</p><button class="pri" onclick="borrarCarta('${cat}',${n});close_()">Eliminar</button> <button onclick="close_()">Cancelar</button>`)}

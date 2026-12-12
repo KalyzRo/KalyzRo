@@ -130,6 +130,8 @@ function decorar(){document.querySelectorAll(".card:not([data-d])").forEach(el=>
 .deco .dv.t{top:4.5px}.deco .dv.b{bottom:4.5px}
 .modal .card{padding:30px 22px;--bs:90px}.modal .deco .or{width:20px;height:20px}
 @media(max-height:700px){.card{padding:30px 24px}}`;document.head.appendChild(st)}
-function fitLiq(){requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".liq").forEach(e=>{e.style.fontSize="";const max=(e.parentNode.clientWidth||340)-16;let fs=parseFloat(getComputedStyle(e).fontSize);const w=()=>{const n=[...e.childNodes].find(x=>x.nodeType===3);if(!n)return 0;const r=document.createRange();r.selectNodeContents(n);return r.getBoundingClientRect().width};let g=0;while(w()>max&&fs>15&&g++<40){fs-=1;e.style.fontSize=fs+"px"}})))}
+function fitLiqYa(){document.querySelectorAll(".liq").forEach(e=>{e.style.fontSize="";e.style.whiteSpace="";const max=(e.parentNode.clientWidth||340)-30;let fs=parseFloat(getComputedStyle(e).fontSize);const w=()=>{const n=[...e.childNodes].find(x=>x.nodeType===3);if(!n)return 0;const r=document.createRange();r.selectNodeContents(n);return r.getBoundingClientRect().width};let g=0;while(w()>max&&fs>14&&g++<40){fs-=1;e.style.fontSize=fs+"px"}
+ if(w()>max){e.style.whiteSpace="normal";e.style.lineHeight="1.15";e.style.maxWidth=max+"px";let h=0;while(w()>max&&fs>11&&h++<20){fs-=1;e.style.fontSize=fs+"px"}}})}
+function fitLiq(){requestAnimationFrame(()=>requestAnimationFrame(fitLiqYa));setTimeout(fitLiqYa,150);setTimeout(fitLiqYa,500)}
 {const r0=render;render=function(){r0.apply(this,arguments);defs8();decorar();fitLiq()};const m0=modal;modal=function(){m0.apply(this,arguments);defs8();decorar();fitLiq()}}
 defs8();

@@ -48,7 +48,7 @@ function mover(k,v){cfg.mix[k]=+v;const m=mixActivo();document.querySelectorAll(
 VISTAS.tabcfg=()=>{const m=mixActivo();return gameTop()+`<h2>Tablero</h2>${TB&&!TB.gana?`<button class="big" onclick="go('tablero')">Continuar partida</button>`:""}<p>Casillas</p><div>${[48,69,90].map(n=>opcion(cfg.n===n,n,`cfg.n=${n};render()`)).join(" ")}</div><p></p><div>${opcion(!cfg.equipos,"Individual","cfg.equipos=false;render()")} ${opcion(cfg.equipos,"Por equipos","cfg.equipos=true;render()")}</div><div class="panel dos">${Object.keys(m).map(k=>`<label class="mix" style="border-left:8px solid ${COL(k)};padding-left:8px"><span data-m="${k}"><span class="mn">${CAS[k][0]}</span> <span class="mp">${pctM(m,k)}</span></span><input type="range" min="0" max="100" step="5" value="${m[k]}" oninput="mover('${k}',this.value)"></label>`).join("")}</div><button id="jugar" class="big pri" ${Object.values(m).some(x=>x>0)?"":"disabled"} onclick="cfg.equipos?pedirEquipos(crearTablero):crearTablero()">Empezar partida</button>`};
 function crearTablero(){const m=mixActivo(),esp=mezcla(Object.keys(ESP).filter(k=>k!=="cambio"||S.players.length>1));
  const casillas=Array.from({length:cfg.n-1},(_,i)=>i%5===4&&esp.length?esp.pop():sorteo(m));
- TB={n:cfg.n,casillas,equipos:cfg.equipos,turno:0,fase:"listo",gana:null,vis:null,dado:1,
+ TB={n:cfg.n,casillas,equipos:cfg.equipos,turno:0,fase:"listo",gana:null,vis:null,dado:1,usadas:[],
   fichas:cfg.equipos?EQ.lista.map(e=>({eq:e,pos:0,v:0})):S.players.map(p=>({p,pos:0,v:0}))};go("tablero")}
 function fichasAlDia(){if(TB.equipos){sincronizar();TB.fichas=TB.fichas.filter(f=>EQ.lista.includes(f.eq))}
  else{TB.fichas=TB.fichas.filter(f=>S.players.includes(f.p));S.players.forEach(p=>{if(!TB.fichas.some(f=>f.p===p))TB.fichas.push({p,pos:0,v:0})})}
@@ -118,7 +118,7 @@ VISTAS.tablero=()=>{tabCol();fichasAlDia();const f=TB.fichas[TB.turno],p=activo(
  const dado=TB.gana?"":TB.fase==="dado"?`<div class="dado-b rueda">${dadoSvg(TB.dado)}</div>`:TB.fase==="mueve"&&!TB.cad?`<div class="dado-b quieto">${dadoSvg(TB.dado)}</div>`:TB.fase==="listo"?`<button class="dado-b" aria-label="Tirar el dado" onclick="tirar()">${dadoSvg(TB.dado)}<small>Toca el dado</small></button>`:"";
  return gameTop()+`<div class="jugs">${jugs}</div>${TB.equipos?`<p class="turno-t">Juega ${esc(p.name)}</p>`:""}<div class="mesa">${tableroSvg()}</div><div class="leyenda">${leyenda}</div>`+dado+(TB.fase==="carta"&&TB.oculta?`<button class="big pri" onclick="carta()">Ver carta</button>`:"")+(TB.gana?`<div class="panel"><h3>¡${TB.gana} llega a la META!</h3><p>🏆 Puede ordenar a quien quiera que se acabe la bebida.</p></div><button class="big pri" onclick="go('tabcfg')">Nueva partida</button>`:"")};
 function tirar(){if(TB.fase!=="listo"||TB.gana)return;const f=TB.fichas[TB.turno];TB.dado=1+(Math.random()*6|0);TB.cad=0;TB.fase="dado";render();
- const ruta=[];for(let p=f.pos+1;p<=Math.min(TB.n,f.pos+TB.dado);p++)ruta.push(p);TB.pend={f,ruta,fin:()=>llegar(f)};
+ const ruta=[];for(let p=f.pos+1,q=f.pos+TB.dado;p<=q;p++)ruta.push(p>TB.n?2*TB.n-p:p);TB.pend={f,ruta,fin:()=>llegar(f)};
  const tiempos=[60,60,70,80,90,100,120,140,170,200,240,300,380];let k=0;
  const gira=()=>{const el=document.querySelector(".dado-b.rueda");if(el){const cara=k<tiempos.length?1+(Math.random()*6|0):TB.dado;el.querySelector("svg").outerHTML=dadoSvg(cara)}
   if(k<tiempos.length)wait(gira,tiempos[k++]);else wait(sigue,400)};
@@ -142,7 +142,7 @@ function picPool(){const NN=["Suave","Calentando","Extremo"],l=[],k=new Map();
  const juntar=on=>{for(const m in CARTAS.romance)for(const n in CARTAS.romance[m])if(on(+n))for(const t of CARTAS.romance[m][n])if(typeof t==="string"&&!k.has(t)){k.set(t,m);l.push(t)}};
  juntar(n=>nivOn(NN[n-1]));if(!l.length)juntar(()=>true);return{l,k}}
 function llegar(f){if(ganar())return;let tipo=TB.casillas[f.pos-1];const p=activo(f);
- if(ESP[tipo])TB.casillas[f.pos-1]=sorteo(mixActivo());TB.fase="carta";TB.c={tipo,p,votos:[],ver:false};
+ if(ESP[tipo]){const u=TB.usadas=TB.usadas||[],ok=k=>k!=="cambio"||S.players.length>1;let libres=Object.keys(ESP).filter(k=>ok(k)&&!u.includes(k));if(u.includes(tipo)||!libres.includes(tipo))tipo=libres.length?libres[Math.random()*libres.length|0]:sorteo(mixActivo());if(ESP[tipo])u.push(tipo)}TB.fase="carta";TB.c={tipo,p,votos:[],ver:false};
  if(!tipo){if(TB.cad>0)return finTurno();TB.fase="listo";return render()}
  if(tipo==="genio")TB.c.q=robar("genio",CARTAS.genio);
  else if(tipo==="versus")TB.c.q=robar("duelo",CARTAS.duelos);
